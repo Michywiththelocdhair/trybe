@@ -38,7 +38,7 @@ export default async function FairTicketConfirmationPage({ searchParams }: PageP
           <>
             <h1 className="display m-0 text-4xl uppercase sm:text-6xl">You’re coming to the fair!</h1>
             {ticket.free_entry_code ? (
-              <p className="m-0 text-lg">Thank you! Your free entry is booked with your code. We’ve emailed your QR ticket to <strong>{ticket.email}</strong>.</p>
+              <p className="m-0 text-lg">Thank you! Your free entry is booked with your code.{(ticket.amount_paid_pence ?? 0) > 0 ? <> Your donation of <strong>{formatPence(ticket.amount_paid_pence ?? 0)}</strong> goes to {charityLine}.</> : null} We’ve emailed your QR ticket to <strong>{ticket.email}</strong>.</p>
             ) : <p className="m-0 text-lg">Thank you! Your donation of <strong>{formatPence(ticket.amount_paid_pence ?? ticket.minimum_donation_pence + ticket.extra_donation_pence)}</strong> goes to {charityLine}. We’ve emailed your QR ticket to <strong>{ticket.email}</strong>.</p>}
             <div className="rounded-[20px] bg-[#F4E7F3] p-5 text-left">
               <p className="m-0"><strong>When:</strong> {FAIR.dateLabel}, {FAIR.timeLabel} (arrive any time)</p>

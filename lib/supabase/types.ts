@@ -297,7 +297,7 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       create_christmas_fair_ticket_hold: {
-        Args: { p_family_name: string; p_email: string; p_phone: string | null; p_adult_count: number; p_child_count: number; p_extra_donation_pence: number; p_terms_version: string; p_hold_minutes: number };
+        Args: { p_family_name: string; p_email: string; p_phone: string | null; p_adult_count: number; p_child_count: number; p_extra_donation_pence: number; p_terms_version: string; p_hold_minutes: number; p_free_entry_code?: string | null };
         Returns: Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
       };
       create_christmas_fair_free_ticket: {

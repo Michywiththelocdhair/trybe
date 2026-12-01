@@ -22,10 +22,11 @@ import { matchFreeEntryCode } from "@/lib/christmas-fair/free-codes";
  *
  *  Families: validate -> create_christmas_fair_ticket_hold (capacity-checked,
  *  pending_payment) -> Stripe Checkout -> the webhook confirms the ticket and
- *  emails the QR code. The one exception is a family with a free entry code
- *  (lib/christmas-fair/free-codes.ts): create_christmas_fair_free_ticket
- *  confirms their ticket at £0 here, with no Stripe, and they're emailed
- *  straight away.
+ *  emails the QR code. A family with a free entry code
+ *  (lib/christmas-fair/free-codes.ts) pays no entry donation: with no extra
+ *  donation, create_christmas_fair_free_ticket confirms their ticket at £0
+ *  here, with no Stripe; with an extra donation, the hold records the code and
+ *  Stripe charges only the extra.
  *
  *  Vendors: startVendorApplication saves the application, then the browser
  *  uploads the logo and photos straight to Supabase Storage with signed upload
@@ -91,8 +92,15 @@ export async function startFamilyTicketCheckout(formData: FormData): Promise<Fam
   const parsed = familySchema.safeParse(values(formData));
   if (!parsed.success) return { ok: false, error: issueText(parsed.error) };
   const data = parsed.data;
-  if (data.freeCode) return bookFreeFamilyTicket(data, data.freeCode);
   const extraPence = Math.round(data.extraDonation * 100);
+  let freeCode: string | null = null;
+  if (data.freeCode) {
+    freeCode = matchFreeEntryCode(data.freeCode);
+    if (!freeCode) return { ok: false, error: INVALID_CODE };
+    if (extraPence === 0) return bookFreeFamilyTicket(data, freeCode);
+    // Stripe can't take card payments under 30p; keep online donations to £1+.
+    if (extraPence < 100) return { ok: false, error: "Online donations need to be at least £1. Choose “No thanks” if you’d rather not donate." };
+  }
   const db = supabaseService();
 
   const { data: ticket, error } = await db.rpc("create_christmas_fair_ticket_hold", {
@@ -104,6 +112,7 @@ export async function startFamilyTicketCheckout(formData: FormData): Promise<Fam
     p_extra_donation_pence: extraPence,
     p_terms_version: FAIR.termsVersion,
     p_hold_minutes: STRIPE_MIN_SESSION_MINUTES,
+    p_free_entry_code: freeCode,
   });
   if (error || !ticket) {
     const message = error?.code ? FAMILY_RPC_ERRORS[error.code] : undefined;
@@ -111,17 +120,19 @@ export async function startFamilyTicketCheckout(formData: FormData): Promise<Fam
     return { ok: false, error: message ?? "We couldn’t reserve your ticket. Please try again." };
   }
 
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-    {
+  // With a free entry code there is no entry donation: only the extra is charged.
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+  if (ticket.minimum_donation_pence > 0) {
+    lineItems.push({
       quantity: ticket.adult_count,
       price_data: {
         currency: "gbp",
         unit_amount: FAIR.adultMinimumPence,
         product_data: { name: "Entry donation: adult", description: `Trybe Christmas Fair, Sat 19 Dec. Every penny goes to ${charityLine}.` },
       },
-    },
-  ];
-  if (ticket.child_count > 0) {
+    });
+  }
+  if (ticket.minimum_donation_pence > 0 && ticket.child_count > 0) {
     lineItems.push({
       quantity: ticket.child_count,
       price_data: {
@@ -137,7 +148,9 @@ export async function startFamilyTicketCheckout(formData: FormData): Promise<Fam
       price_data: {
         currency: "gbp",
         unit_amount: ticket.extra_donation_pence,
-        product_data: { name: "Extra donation", description: `Thank you! This also goes to ${charityLine}.` },
+        product_data: ticket.free_entry_code
+          ? { name: "Donation", description: `Trybe Christmas Fair, Sat 19 Dec (free entry with code ${ticket.free_entry_code}). Thank you! This goes to ${charityLine}.` }
+          : { name: "Extra donation", description: `Thank you! This also goes to ${charityLine}.` },
       },
     });
   }
@@ -153,7 +166,7 @@ export async function startFamilyTicketCheckout(formData: FormData): Promise<Fam
         success_url: `${siteUrl()}/christmas-fair/book/confirmation?ticket=${ticket.ticket_code}`,
         cancel_url: `${siteUrl()}/christmas-fair/book?cancelled=1`,
         metadata: { kind: "christmas_fair_ticket", ticket_id: ticket.id, event_slug: FAIR.slug },
-        payment_intent_data: { description: `Trybe Christmas Fair entry donation (${ticket.adult_count} adults, ${ticket.child_count} children)` },
+        payment_intent_data: { description: ticket.free_entry_code ? `Trybe Christmas Fair donation, free entry code ${ticket.free_entry_code} (${ticket.adult_count} adults, ${ticket.child_count} children)` : `Trybe Christmas Fair entry donation (${ticket.adult_count} adults, ${ticket.child_count} children)` },
         expires_at: Math.floor(Date.now() / 1000) + STRIPE_MIN_SESSION_MINUTES * 60,
       },
       { idempotencyKey: `fair-ticket-${ticket.id}` },
@@ -178,9 +191,7 @@ export async function startFamilyTicketCheckout(formData: FormData): Promise<Fam
 }
 
 /** A free entry code skips Stripe: the ticket is confirmed at £0 and emailed now. */
-async function bookFreeFamilyTicket(data: z.infer<typeof familySchema>, input: string): Promise<FamilyCheckoutResult> {
-  const code = matchFreeEntryCode(input);
-  if (!code) return { ok: false, error: INVALID_CODE };
+async function bookFreeFamilyTicket(data: z.infer<typeof familySchema>, code: string): Promise<FamilyCheckoutResult> {
   const db = supabaseService();
   const { data: ticket, error } = await db.rpc("create_christmas_fair_free_ticket", {
     p_family_name: data.familyName,

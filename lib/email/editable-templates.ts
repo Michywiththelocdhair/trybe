@@ -44,7 +44,7 @@ const FAMILY_PLACEHOLDERS: Placeholder[] = [
 ];
 
 const FREE_FAMILY_PLACEHOLDERS: Placeholder[] = [
-  ...FAMILY_PLACEHOLDERS.filter((p) => p.key !== "amount_paid"),
+  ...FAMILY_PLACEHOLDERS,
   { key: "entry_code", description: "The free entry code they used", sample: "PORTOBELLO" },
 ];
 
@@ -77,7 +77,7 @@ export const EDITABLE_TEMPLATES: Record<EditableEmailKey, EditableTemplateDefini
   fair_ticket_free_confirmation: {
     key: "fair_ticket_free_confirmation",
     name: "Family ticket confirmation (free code)",
-    description: "Sent when a family books with a free entry code. Includes their QR ticket.",
+    description: "Sent when a family books with a free entry code (whether or not they also donated). Includes their QR ticket. Any donation is shown in the details box.",
     hasButton: true,
     subject: "Your Trybe Christmas Fair ticket 🎄",
     heading: "You’re coming to the fair!",

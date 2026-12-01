@@ -63,7 +63,9 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
   const extraPounds = extraChoice === "custom" ? Math.max(0, Number.parseFloat(customExtra) || 0) : extraChoice;
   const extraPence = Math.round(extraPounds * 100);
   const minimumPence = minimumDonationPence(adults, children);
-  const totalPence = freeCode ? 0 : minimumPence + extraPence;
+  // A free entry code waives the entry donation; an extra donation is still optional.
+  const totalPence = freeCode ? extraPence : minimumPence + extraPence;
+  const freeAndNoPayment = Boolean(freeCode) && extraPence === 0;
 
   function applyCode() {
     setCodeError(null);
@@ -73,8 +75,6 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
       const result = await checkFreeEntryCode(entered);
       if (result.ok) {
         setFreeCode(result.code);
-        setExtraChoice(0);
-        setCustomExtra("");
       } else setCodeError(result.error);
     });
   }
@@ -91,6 +91,10 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
     if (!freeCode && codeInput.trim()) {
       setCodeError("Press Apply to use your code, or clear the box to pay the entry donation.");
       document.getElementById("free-code")?.focus();
+      return;
+    }
+    if (freeCode && extraPence > 0 && extraPence < 100) {
+      setError("Online donations need to be at least £1. Choose “No thanks” if you’d rather not donate.");
       return;
     }
     const data = new FormData(event.currentTarget);
@@ -133,10 +137,9 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
         )}
       </div>
 
-      {freeCode ? null : (
       <fieldset className="flex flex-col gap-3 rounded-[18px] border-2 border-[#F7C6DA] bg-[#FBF5EC] p-4 sm:p-5">
-        <legend className="px-1 font-extrabold">Add an extra donation? <span className="font-semibold text-[color:var(--muted-plum)]">(optional)</span></legend>
-        <p className="m-0 text-[15px]">Want to give a little more? It all goes to the same charity.</p>
+        <legend className="px-1 font-extrabold">{freeCode ? "Would you like to donate?" : "Add an extra donation?"} <span className="font-semibold text-[color:var(--muted-plum)]">(optional)</span></legend>
+        <p className="m-0 text-[15px]">{freeCode ? `Your entry is free with your code. If you’d still like to give something, it all goes to ${charityLine}.` : "Want to give a little more? It all goes to the same charity."}</p>
         <div className="flex flex-wrap gap-2">
           {EXTRA_OPTIONS.map((amount) => (
             <button key={amount} type="button" aria-pressed={extraChoice === amount} onClick={() => setExtraChoice(amount)} className={`min-h-11 rounded-full border-2 px-5 font-extrabold ${extraChoice === amount ? "border-[#C8312B] bg-[#C8312B] text-white" : "border-[#D9C8E3] bg-white text-[#452C86]"}`}>
@@ -151,7 +154,6 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
           </Field>
         ) : null}
       </fieldset>
-      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Lead adult’s full name" htmlFor="family-name" className="sm:col-span-2"><TextInput id="family-name" name="familyName" autoComplete="name" required maxLength={100} /></Field>
@@ -159,14 +161,15 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
         <Field label="Mobile number (optional)" htmlFor="family-phone"><TextInput id="family-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} /></Field>
         <input type="hidden" name="adults" value={adults} />
         <input type="hidden" name="children" value={children} />
-        <input type="hidden" name="extraDonation" value={freeCode ? "0.00" : (extraPence / 100).toFixed(2)} />
+        <input type="hidden" name="extraDonation" value={(extraPence / 100).toFixed(2)} />
         <input type="hidden" name="freeCode" value={freeCode ?? ""} />
       </div>
 
       {freeCode ? (
       <dl className="m-0 grid gap-1 rounded-[18px] bg-[#F4E7F3] p-4 text-[16px]">
-        <div className="flex justify-between gap-4"><dt>{adults} {adults === 1 ? "adult" : "adults"}{children > 0 ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}</dt><dd className="m-0 font-bold">Free</dd></div>
-        <div className="mt-2 flex justify-between gap-4 border-t-2 border-dashed border-[#BA85BA] pt-2 text-[19px]"><dt className="font-extrabold">Total to pay</dt><dd className="m-0 font-black">£0</dd></div>
+        <div className="flex justify-between gap-4"><dt>Entry for {adults} {adults === 1 ? "adult" : "adults"}{children > 0 ? `, ${children} ${children === 1 ? "child" : "children"}` : ""} (code {freeCode})</dt><dd className="m-0 font-bold">Free</dd></div>
+        {extraPence > 0 ? <div className="flex justify-between gap-4"><dt>Your donation to {charityShort}</dt><dd className="m-0 font-bold">{formatPence(extraPence)}</dd></div> : null}
+        <div className="mt-2 flex justify-between gap-4 border-t-2 border-dashed border-[#BA85BA] pt-2 text-[19px]"><dt className="font-extrabold">Total to pay</dt><dd className="m-0 font-black">{formatPence(totalPence)}</dd></div>
       </dl>
       ) : (
       <dl className="m-0 grid gap-1 rounded-[18px] bg-[#F4E7F3] p-4 text-[16px]">
@@ -179,8 +182,8 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
 
       <Checkbox id="family-agree" name="agreed" value="yes" required label={<span>I agree to Trybe’s <Link href="/terms" className="font-bold underline">Terms &amp; Conditions</Link> and have read the <Link href="/privacy" className="font-bold underline">Privacy Policy</Link>.</span>} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#F7C6DA] pt-5">
-        <span className="text-sm font-semibold text-[color:var(--muted-plum)]">{freeCode ? "No payment needed. Your QR ticket is emailed straight away." : "You’ll pay securely with Stripe."}</span>
-        <Button type="submit" disabled={pending || remaining < 1} className="min-h-14 bg-[#C8312B] px-7">{remaining < 1 ? "Family tickets are sold out" : freeCode ? (pending ? "Booking your ticket…" : "Get my free ticket") : pending ? "Starting payment…" : `Continue to payment · ${formatPence(totalPence)}`}</Button>
+        <span className="text-sm font-semibold text-[color:var(--muted-plum)]">{freeAndNoPayment ? "No payment needed. Your QR ticket is emailed straight away." : "You’ll pay securely with Stripe."}</span>
+        <Button type="submit" disabled={pending || remaining < 1} className="min-h-14 bg-[#C8312B] px-7">{remaining < 1 ? "Family tickets are sold out" : freeAndNoPayment ? (pending ? "Booking your ticket…" : "Get my free ticket") : pending ? "Starting payment…" : `Continue to payment · ${formatPence(totalPence)}`}</Button>
       </div>
     </form>
   );
