@@ -6,7 +6,7 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/form/checkbox";
 import { Field } from "@/components/form/field";
 import { TextInput } from "@/components/form/text-input";
-import { startFamilyTicketCheckout, startVendorApplication } from "@/app/(site)/christmas-fair/actions";
+import { checkFreeEntryCode, startFamilyTicketCheckout, startVendorApplication } from "@/app/(site)/christmas-fair/actions";
 import { FAIR, VENDOR_CATEGORIES, charityLine, charityShort, formatPence, minimumDonationPence } from "@/lib/christmas-fair/config";
 import { checkVendorFiles, uploadVendorFiles, VendorFileFields } from "@/components/christmas-fair-vendor-uploads";
 
@@ -55,14 +55,44 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
   const [children, setChildren] = useState(0);
   const [extraChoice, setExtraChoice] = useState<number | "custom">(0);
   const [customExtra, setCustomExtra] = useState("");
+  // Free entry code: once applied, the ticket is £0 and there's no donation box.
+  const [codeInput, setCodeInput] = useState("");
+  const [freeCode, setFreeCode] = useState<string | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [checkingCode, startCodeCheck] = useTransition();
   const extraPounds = extraChoice === "custom" ? Math.max(0, Number.parseFloat(customExtra) || 0) : extraChoice;
   const extraPence = Math.round(extraPounds * 100);
   const minimumPence = minimumDonationPence(adults, children);
-  const totalPence = minimumPence + extraPence;
+  const totalPence = freeCode ? 0 : minimumPence + extraPence;
+
+  function applyCode() {
+    setCodeError(null);
+    const entered = codeInput.trim();
+    if (!entered) return setCodeError("Please type your code first.");
+    startCodeCheck(async () => {
+      const result = await checkFreeEntryCode(entered);
+      if (result.ok) {
+        setFreeCode(result.code);
+        setExtraChoice(0);
+        setCustomExtra("");
+      } else setCodeError(result.error);
+    });
+  }
+
+  function removeCode() {
+    setFreeCode(null);
+    setCodeInput("");
+    setCodeError(null);
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    if (!freeCode && codeInput.trim()) {
+      setCodeError("Press Apply to use your code, or clear the box to pay the entry donation.");
+      document.getElementById("free-code")?.focus();
+      return;
+    }
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
       const result = await startFamilyTicketCheckout(data);
@@ -80,11 +110,30 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
       {cancelled ? <p role="status" className="m-0 rounded-xl bg-[#F4E7F3] p-4 font-semibold">Payment cancelled. Your ticket hasn’t been booked; you can try again below.</p> : null}
       {error ? <p role="alert" className="m-0 rounded-xl bg-red-100 p-4 font-semibold text-red-900">{error}</p> : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Counter label="Adults" note="£2 each" value={adults} onChange={setAdults} min={1} max={FAIR.maxPeoplePerTicket - children} />
-        <Counter label="Children" note="£1 each" value={children} onChange={setChildren} min={0} max={FAIR.maxPeoplePerTicket - adults} accent />
+        <Counter label="Adults" note={freeCode ? "Free with your code" : "£2 each"} value={adults} onChange={setAdults} min={1} max={FAIR.maxPeoplePerTicket - children} />
+        <Counter label="Children" note={freeCode ? "Free with your code" : "£1 each"} value={children} onChange={setChildren} min={0} max={FAIR.maxPeoplePerTicket - adults} accent />
       </div>
       <p className="m-0 -mt-2 text-sm text-[color:var(--muted-plum)]">Maximum {FAIR.maxPeoplePerTicket} people per family ticket.</p>
 
+      <div className="flex flex-col gap-2 rounded-[18px] border-2 border-dashed border-[#BA85BA] p-4 sm:p-5">
+        {freeCode ? (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 font-extrabold text-[#1E5B47]">✓ Code {freeCode} applied: free entry for your family.</p>
+            <button type="button" onClick={removeCode} className="min-h-11 font-bold text-[#452C86] underline">Remove code</button>
+          </div>
+        ) : (
+          <>
+            <label htmlFor="free-code" className="font-extrabold">Have a free entry code? <span className="font-semibold text-[color:var(--muted-plum)]">(optional)</span></label>
+            <div className="flex flex-wrap gap-2">
+              <TextInput id="free-code" value={codeInput} onChange={(e) => { setCodeInput(e.currentTarget.value); setCodeError(null); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} className="min-w-0 flex-1 uppercase" aria-describedby={codeError ? "free-code-error" : undefined} aria-invalid={codeError ? true : undefined} />
+              <button type="button" onClick={applyCode} disabled={checkingCode} className="min-h-12 rounded-full border-2 border-[#452C86] bg-white px-6 font-extrabold text-[#452C86] hover:bg-[#F4E7F3] disabled:opacity-60">{checkingCode ? "Checking…" : "Apply"}</button>
+            </div>
+            {codeError ? <p id="free-code-error" role="alert" className="m-0 text-[15px] font-semibold text-red-900">{codeError}</p> : null}
+          </>
+        )}
+      </div>
+
+      {freeCode ? null : (
       <fieldset className="flex flex-col gap-3 rounded-[18px] border-2 border-[#F7C6DA] bg-[#FBF5EC] p-4 sm:p-5">
         <legend className="px-1 font-extrabold">Add an extra donation? <span className="font-semibold text-[color:var(--muted-plum)]">(optional)</span></legend>
         <p className="m-0 text-[15px]">Want to give a little more? It all goes to the same charity.</p>
@@ -102,6 +151,7 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
           </Field>
         ) : null}
       </fieldset>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Lead adult’s full name" htmlFor="family-name" className="sm:col-span-2"><TextInput id="family-name" name="familyName" autoComplete="name" required maxLength={100} /></Field>
@@ -109,20 +159,28 @@ function FamilyTicketForm({ remaining, cancelled }: { remaining: number; cancell
         <Field label="Mobile number (optional)" htmlFor="family-phone"><TextInput id="family-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} /></Field>
         <input type="hidden" name="adults" value={adults} />
         <input type="hidden" name="children" value={children} />
-        <input type="hidden" name="extraDonation" value={(extraPence / 100).toFixed(2)} />
+        <input type="hidden" name="extraDonation" value={freeCode ? "0.00" : (extraPence / 100).toFixed(2)} />
+        <input type="hidden" name="freeCode" value={freeCode ?? ""} />
       </div>
 
+      {freeCode ? (
+      <dl className="m-0 grid gap-1 rounded-[18px] bg-[#F4E7F3] p-4 text-[16px]">
+        <div className="flex justify-between gap-4"><dt>{adults} {adults === 1 ? "adult" : "adults"}{children > 0 ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}</dt><dd className="m-0 font-bold">Free</dd></div>
+        <div className="mt-2 flex justify-between gap-4 border-t-2 border-dashed border-[#BA85BA] pt-2 text-[19px]"><dt className="font-extrabold">Total to pay</dt><dd className="m-0 font-black">£0</dd></div>
+      </dl>
+      ) : (
       <dl className="m-0 grid gap-1 rounded-[18px] bg-[#F4E7F3] p-4 text-[16px]">
         <div className="flex justify-between gap-4"><dt>{adults} {adults === 1 ? "adult" : "adults"} × £2</dt><dd className="m-0 font-bold">{formatPence(adults * FAIR.adultMinimumPence)}</dd></div>
         {children > 0 ? <div className="flex justify-between gap-4"><dt>{children} {children === 1 ? "child" : "children"} × £1</dt><dd className="m-0 font-bold">{formatPence(children * FAIR.childMinimumPence)}</dd></div> : null}
         {extraPence > 0 ? <div className="flex justify-between gap-4"><dt>Extra donation</dt><dd className="m-0 font-bold">{formatPence(extraPence)}</dd></div> : null}
         <div className="mt-2 flex justify-between gap-4 border-t-2 border-dashed border-[#BA85BA] pt-2 text-[19px]"><dt className="font-extrabold">Total donation to {charityShort}</dt><dd className="m-0 font-black">{formatPence(totalPence)}</dd></div>
       </dl>
+      )}
 
       <Checkbox id="family-agree" name="agreed" value="yes" required label={<span>I agree to Trybe’s <Link href="/terms" className="font-bold underline">Terms &amp; Conditions</Link> and have read the <Link href="/privacy" className="font-bold underline">Privacy Policy</Link>.</span>} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#F7C6DA] pt-5">
-        <span className="text-sm font-semibold text-[color:var(--muted-plum)]">You’ll pay securely with Stripe.</span>
-        <Button type="submit" disabled={pending || remaining < 1} className="min-h-14 bg-[#C8312B] px-7">{pending ? "Starting payment…" : remaining < 1 ? "Family tickets are sold out" : `Continue to payment · ${formatPence(totalPence)}`}</Button>
+        <span className="text-sm font-semibold text-[color:var(--muted-plum)]">{freeCode ? "No payment needed. Your QR ticket is emailed straight away." : "You’ll pay securely with Stripe."}</span>
+        <Button type="submit" disabled={pending || remaining < 1} className="min-h-14 bg-[#C8312B] px-7">{remaining < 1 ? "Family tickets are sold out" : freeCode ? (pending ? "Booking your ticket…" : "Get my free ticket") : pending ? "Starting payment…" : `Continue to payment · ${formatPence(totalPence)}`}</Button>
       </div>
     </form>
   );

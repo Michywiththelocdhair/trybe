@@ -39,6 +39,7 @@ export type EmailTemplate =
   | "receipt"
   | "admin_booking"
   | "fair_ticket_confirmation"
+  | "fair_ticket_free_confirmation"
   | "fair_ticket_reminder"
   | "fair_vendor_received"
   | "fair_vendor_approved"
@@ -50,6 +51,7 @@ export type EmailTemplate =
 /** Fair emails whose words an admin can edit (rows in email_templates). */
 export type EditableEmailKey =
   | "fair_ticket_confirmation"
+  | "fair_ticket_free_confirmation"
   | "fair_ticket_reminder"
   | "fair_vendor_received"
   | "fair_vendor_approved"
@@ -161,8 +163,9 @@ export interface Database {
           minimum_donation_pence: number; extra_donation_pence: number;
           amount_paid_pence: number | null; stripe_checkout_session_id: string | null;
           stripe_payment_intent_id: string | null; expires_at: string | null; paid_at: string | null;
+          free_entry_code: string | null;
         };
-        Insert: Omit<Database["public"]["Tables"]["christmas_fair_tickets"]["Row"], "id" | "ticket_code" | "created_at" | "agreed_to_terms_at" | "confirmation_sent_at" | "reminder_sent_at" | "admin_notified_at" | "checked_in_at" | "minimum_donation_pence" | "extra_donation_pence" | "amount_paid_pence" | "stripe_checkout_session_id" | "stripe_payment_intent_id" | "expires_at" | "paid_at"> & Partial<Pick<Database["public"]["Tables"]["christmas_fair_tickets"]["Row"], "id" | "ticket_code" | "created_at" | "agreed_to_terms_at" | "confirmation_sent_at" | "reminder_sent_at" | "admin_notified_at" | "checked_in_at" | "minimum_donation_pence" | "extra_donation_pence" | "amount_paid_pence" | "stripe_checkout_session_id" | "stripe_payment_intent_id" | "expires_at" | "paid_at">>;
+        Insert: Omit<Database["public"]["Tables"]["christmas_fair_tickets"]["Row"], "id" | "ticket_code" | "created_at" | "agreed_to_terms_at" | "confirmation_sent_at" | "reminder_sent_at" | "admin_notified_at" | "checked_in_at" | "minimum_donation_pence" | "extra_donation_pence" | "amount_paid_pence" | "stripe_checkout_session_id" | "stripe_payment_intent_id" | "expires_at" | "paid_at" | "free_entry_code"> & Partial<Pick<Database["public"]["Tables"]["christmas_fair_tickets"]["Row"], "id" | "ticket_code" | "created_at" | "agreed_to_terms_at" | "confirmation_sent_at" | "reminder_sent_at" | "admin_notified_at" | "checked_in_at" | "minimum_donation_pence" | "extra_donation_pence" | "amount_paid_pence" | "stripe_checkout_session_id" | "stripe_payment_intent_id" | "expires_at" | "paid_at" | "free_entry_code">>;
         Update: Partial<Database["public"]["Tables"]["christmas_fair_tickets"]["Insert"]>;
         Relationships: [];
       };
@@ -295,6 +298,10 @@ export interface Database {
     Functions: {
       create_christmas_fair_ticket_hold: {
         Args: { p_family_name: string; p_email: string; p_phone: string | null; p_adult_count: number; p_child_count: number; p_extra_donation_pence: number; p_terms_version: string; p_hold_minutes: number };
+        Returns: Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
+      };
+      create_christmas_fair_free_ticket: {
+        Args: { p_family_name: string; p_email: string; p_phone: string | null; p_adult_count: number; p_child_count: number; p_free_entry_code: string; p_terms_version: string };
         Returns: Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
       };
       approve_christmas_fair_vendor: {

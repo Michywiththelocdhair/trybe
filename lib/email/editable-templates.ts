@@ -43,6 +43,11 @@ const FAMILY_PLACEHOLDERS: Placeholder[] = [
   ...EVENT_PLACEHOLDERS,
 ];
 
+const FREE_FAMILY_PLACEHOLDERS: Placeholder[] = [
+  ...FAMILY_PLACEHOLDERS.filter((p) => p.key !== "amount_paid"),
+  { key: "entry_code", description: "The free entry code they used", sample: "PORTOBELLO" },
+];
+
 const VENDOR_PLACEHOLDERS: Placeholder[] = [
   { key: "first_name", description: "Contact’s first name", sample: "Jordan" },
   { key: "contact_name", description: "Contact’s full name", sample: "Jordan Hayes" },
@@ -68,6 +73,21 @@ export const EDITABLE_TEMPLATES: Record<EditableEmailKey, EditableTemplateDefini
     ].join("\n\n"),
     buttonLabel: "View your ticket",
     placeholders: FAMILY_PLACEHOLDERS,
+  },
+  fair_ticket_free_confirmation: {
+    key: "fair_ticket_free_confirmation",
+    name: "Family ticket confirmation (free code)",
+    description: "Sent when a family books with a free entry code. Includes their QR ticket.",
+    hasButton: true,
+    subject: "Your Trybe Christmas Fair ticket 🎄",
+    heading: "You’re coming to the fair!",
+    body: [
+      "Hi {{first_name}},",
+      "Thank you for booking. Your family ticket for the Trybe Christmas Fair is confirmed, with free entry using your code. Show the QR code below when you arrive. You can come any time between 12 and 5pm.",
+      "See you on {{event_date}}!",
+    ].join("\n\n"),
+    buttonLabel: "View your ticket",
+    placeholders: FREE_FAMILY_PLACEHOLDERS,
   },
   fair_ticket_reminder: {
     key: "fair_ticket_reminder",

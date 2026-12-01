@@ -210,6 +210,7 @@ async function runChristmasFairEmails(db: Db, errors: string[]) {
         `Family: ${ticket.family_name}`,
         `Email: ${ticket.email}${ticket.phone ? ` · ${ticket.phone}` : ""}`,
         `Party: ${ticket.adult_count} adults, ${ticket.child_count} children`,
+        ...(ticket.free_entry_code ? [`Free entry code: ${ticket.free_entry_code}`] : []),
       ], { kind: "christmas_fair_ticket", id: ticket.id });
       if (result.sent) {
         adminNotices += 1;

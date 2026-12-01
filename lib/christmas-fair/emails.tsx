@@ -15,7 +15,7 @@ type Db = ReturnType<typeof supabaseService>;
 type TicketRow = Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
 type VendorRow = Database["public"]["Tables"]["christmas_fair_vendors"]["Row"];
 
-export type FairTicketEmailData = Pick<TicketRow, "id" | "family_name" | "email" | "adult_count" | "child_count" | "ticket_code" | "amount_paid_pence" | "minimum_donation_pence" | "extra_donation_pence">;
+export type FairTicketEmailData = Pick<TicketRow, "id" | "family_name" | "email" | "adult_count" | "child_count" | "ticket_code" | "amount_paid_pence" | "minimum_donation_pence" | "extra_donation_pence" | "free_entry_code">;
 export type FairVendorEmailData = Pick<VendorRow, "id" | "contact_name" | "business_name" | "email" | "category" | "access_token" | "table_price_pence" | "payment_due_at" | "amount_paid_pence">;
 
 const QR_CID = "christmas-fair-ticket-qr";
@@ -63,7 +63,15 @@ function ticketValues(ticket: FairTicketEmailData): Record<string, string> {
     adults: String(ticket.adult_count),
     children: String(ticket.child_count),
     amount_paid: formatPence(ticketAmount(ticket)),
+    entry_code: ticket.free_entry_code ?? "",
   };
+}
+
+type TicketEmailKey = "fair_ticket_confirmation" | "fair_ticket_free_confirmation" | "fair_ticket_reminder";
+
+/** Free-code families get their own confirmation, with nothing about donations. */
+function confirmationKey(ticket: FairTicketEmailData): "fair_ticket_confirmation" | "fair_ticket_free_confirmation" {
+  return ticket.free_entry_code ? "fair_ticket_free_confirmation" : "fair_ticket_confirmation";
 }
 
 function vendorValues(vendor: FairVendorEmailData): Record<string, string> {
@@ -99,16 +107,18 @@ function build(copy: EditableTemplateCopy, values: Record<string, string>, butto
   };
 }
 
-export function buildTicketEmail(key: "fair_ticket_confirmation" | "fair_ticket_reminder", copy: EditableTemplateCopy, ticket: FairTicketEmailData, qrSrc = `cid:${QR_CID}`): Built {
+export function buildTicketEmail(key: TicketEmailKey, copy: EditableTemplateCopy, ticket: FairTicketEmailData, qrSrc = `cid:${QR_CID}`): Built {
   const values = ticketValues(ticket);
   const details = (
     <Card>
       <DetailRow label="When" value={`${FAIR.dateLabel} · ${FAIR.timeLabel}, arrive any time`} />
       <DetailRow label="Where" value={`${VENUE_LINE} (${FAIR.directions.toLowerCase()})`} />
       <DetailRow label="Family size" value={familySize(ticket)} />
-      {key === "fair_ticket_confirmation" ? (
+      {key !== "fair_ticket_reminder" ? (
         <>
-          <DetailRow label="Entry donation" value={`${formatPence(ticketAmount(ticket))}, all going to ${charityLine}`} />
+          {key === "fair_ticket_free_confirmation"
+            ? <DetailRow label="Entry" value="Free entry with your code" />
+            : <DetailRow label="Entry donation" value={`${formatPence(ticketAmount(ticket))}, all going to ${charityLine}`} />}
           <Text style={{ ...p, textAlign: "center", marginTop: 24, fontWeight: 800 }}>Your entry QR code</Text>
           <Img src={qrSrc} alt={`QR code for ticket ${ticket.ticket_code.slice(0, 8).toUpperCase()}`} width="220" height="220" style={{ display: "block", margin: "0 auto" }} />
         </>
@@ -116,7 +126,7 @@ export function buildTicketEmail(key: "fair_ticket_confirmation" | "fair_ticket_
       <Text style={{ ...p, textAlign: "center", fontWeight: 800, marginBottom: 0 }}>Ticket code: {ticket.ticket_code.slice(0, 8).toUpperCase()}</Text>
     </Card>
   );
-  const preview = key === "fair_ticket_confirmation" ? "Your family ticket and QR code for the Trybe Christmas Fair." : "See you tomorrow at the Trybe Christmas Fair.";
+  const preview = key !== "fair_ticket_reminder" ? "Your family ticket and QR code for the Trybe Christmas Fair." : "See you tomorrow at the Trybe Christmas Fair.";
   return build(copy, values, fairTicketUrl(ticket.ticket_code), details, preview);
 }
 
@@ -173,14 +183,15 @@ function failure(err: unknown): SendResult {
 
 export async function sendTicketConfirmation(ticket: FairTicketEmailData, db: Db = supabaseService()): Promise<SendResult> {
   try {
-    const copy = await loadTemplateCopy("fair_ticket_confirmation", db);
-    const { subject, component } = buildTicketEmail("fair_ticket_confirmation", copy, ticket);
+    const key = confirmationKey(ticket);
+    const copy = await loadTemplateCopy(key, db);
+    const { subject, component } = buildTicketEmail(key, copy, ticket);
     const qr = await QRCode.toBuffer(fairTicketUrl(ticket.ticket_code), { type: "png", width: 440, margin: 1 });
     const result = await sendLoggedEmail({
       recipientEmail: ticket.email,
       subject,
       component,
-      template: "fair_ticket_confirmation",
+      template: key,
       relatedKind: "christmas_fair_ticket",
       relatedId: ticket.id,
       attachments: [{ filename: "trybe-christmas-fair-ticket.png", content: qr, contentType: "image/png", contentId: QR_CID }],
@@ -242,7 +253,7 @@ export async function sendFairAdminNotice(title: string, lines: string[], relate
   }
 }
 
-export const TICKET_EMAIL_COLUMNS = "id, family_name, email, adult_count, child_count, ticket_code, amount_paid_pence, minimum_donation_pence, extra_donation_pence";
+export const TICKET_EMAIL_COLUMNS = "id, family_name, email, adult_count, child_count, ticket_code, amount_paid_pence, minimum_donation_pence, extra_donation_pence, free_entry_code";
 export const VENDOR_EMAIL_COLUMNS = "id, contact_name, business_name, email, category, access_token, table_price_pence, payment_due_at, amount_paid_pence";
 
 // ---------------------------------------------------------------------------
@@ -259,7 +270,24 @@ const SAMPLE_TICKET: FairTicketEmailData = {
   amount_paid_pence: 1200,
   minimum_donation_pence: 700,
   extra_donation_pence: 500,
+  free_entry_code: null,
 };
+
+const SAMPLE_FREE_TICKET: FairTicketEmailData = {
+  ...SAMPLE_TICKET,
+  amount_paid_pence: 0,
+  minimum_donation_pence: 0,
+  extra_donation_pence: 0,
+  free_entry_code: "PORTOBELLO",
+};
+
+function isTicketKey(key: EditableEmailKey): key is TicketEmailKey {
+  return key === "fair_ticket_confirmation" || key === "fair_ticket_free_confirmation" || key === "fair_ticket_reminder";
+}
+
+function sampleTicketFor(key: TicketEmailKey): FairTicketEmailData {
+  return key === "fair_ticket_free_confirmation" ? SAMPLE_FREE_TICKET : SAMPLE_TICKET;
+}
 
 const SAMPLE_VENDOR: FairVendorEmailData = {
   id: "00000000-0000-0000-0000-000000000000",
@@ -275,9 +303,9 @@ const SAMPLE_VENDOR: FairVendorEmailData = {
 
 export async function renderTemplatePreview(key: EditableEmailKey, copy: EditableTemplateCopy): Promise<{ subject: string; html: string }> {
   let built: Built;
-  if (key === "fair_ticket_confirmation" || key === "fair_ticket_reminder") {
+  if (isTicketKey(key)) {
     const qr = await QRCode.toDataURL(fairTicketUrl(SAMPLE_TICKET.ticket_code), { width: 440, margin: 1 });
-    built = buildTicketEmail(key, copy, SAMPLE_TICKET, qr);
+    built = buildTicketEmail(key, copy, sampleTicketFor(key), qr);
   } else {
     built = buildVendorEmail(key, copy, SAMPLE_VENDOR);
   }
@@ -289,8 +317,8 @@ export async function sendTemplateTest(key: EditableEmailKey, copy: EditableTemp
   try {
     let built: Built;
     let attachments;
-    if (key === "fair_ticket_confirmation" || key === "fair_ticket_reminder") {
-      built = buildTicketEmail(key, copy, SAMPLE_TICKET);
+    if (isTicketKey(key)) {
+      built = buildTicketEmail(key, copy, sampleTicketFor(key));
       const qr = await QRCode.toBuffer(fairTicketUrl(SAMPLE_TICKET.ticket_code), { type: "png", width: 440, margin: 1 });
       attachments = [{ filename: "sample-ticket.png", content: qr, contentType: "image/png", contentId: QR_CID }];
     } else {

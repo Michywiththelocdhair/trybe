@@ -13,14 +13,15 @@ export const instant = false;
 /**
  * Where Stripe sends a family after paying. The ticket is confirmed by the
  * Stripe webhook, which can land a moment after this redirect, so this page
- * shows a "processing" state until then. The ticket code is a random uuid.
+ * shows a "processing" state until then. Free-code families land here with
+ * their ticket already confirmed. The ticket code is a random uuid.
  */
 export default async function FairTicketConfirmationPage({ searchParams }: PageProps<"/christmas-fair/book/confirmation">) {
   const query = await searchParams;
   const code = z.uuid().safeParse(query.ticket);
   const ticket = code.success
     ? (await supabaseService().from("christmas_fair_tickets")
-        .select("ticket_code, family_name, email, adult_count, child_count, status, amount_paid_pence, minimum_donation_pence, extra_donation_pence")
+        .select("ticket_code, family_name, email, adult_count, child_count, status, amount_paid_pence, minimum_donation_pence, extra_donation_pence, free_entry_code")
         .eq("ticket_code", code.data).maybeSingle()).data
     : null;
 
@@ -36,7 +37,9 @@ export default async function FairTicketConfirmationPage({ searchParams }: PageP
         ) : ticket.status === "confirmed" ? (
           <>
             <h1 className="display m-0 text-4xl uppercase sm:text-6xl">You’re coming to the fair!</h1>
-            <p className="m-0 text-lg">Thank you! Your donation of <strong>{formatPence(ticket.amount_paid_pence ?? ticket.minimum_donation_pence + ticket.extra_donation_pence)}</strong> goes to {charityLine}. We’ve emailed your QR ticket to <strong>{ticket.email}</strong>.</p>
+            {ticket.free_entry_code ? (
+              <p className="m-0 text-lg">Thank you! Your free entry is booked with your code. We’ve emailed your QR ticket to <strong>{ticket.email}</strong>.</p>
+            ) : <p className="m-0 text-lg">Thank you! Your donation of <strong>{formatPence(ticket.amount_paid_pence ?? ticket.minimum_donation_pence + ticket.extra_donation_pence)}</strong> goes to {charityLine}. We’ve emailed your QR ticket to <strong>{ticket.email}</strong>.</p>}
             <div className="rounded-[20px] bg-[#F4E7F3] p-5 text-left">
               <p className="m-0"><strong>When:</strong> {FAIR.dateLabel}, {FAIR.timeLabel} (arrive any time)</p>
               <p className="m-0 mt-1"><strong>Where:</strong> {FAIR.venue}, {FAIR.address}</p>

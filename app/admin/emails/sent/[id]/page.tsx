@@ -29,7 +29,7 @@ export default async function SentEmailPage({ params }: PageProps<"/admin/emails
       <Panel className="overflow-hidden">
         {email.html ? (
           <>
-            {email.template === "fair_ticket_confirmation" ? <p className="m-0 border-b border-blush p-3 text-sm text-periwinkle">The QR code was sent as an attachment, so it doesn’t show in this copy.</p> : null}
+            {email.template === "fair_ticket_confirmation" || email.template === "fair_ticket_free_confirmation" ? <p className="m-0 border-b border-blush p-3 text-sm text-periwinkle">The QR code was sent as an attachment, so it doesn’t show in this copy.</p> : null}
             <iframe title="Copy of the sent email" srcDoc={email.html} sandbox="" className="h-[900px] w-full border-0 bg-white" />
           </>
         ) : <p className="m-0 p-8 text-center text-periwinkle">A copy wasn’t saved for this email (it was sent before copies were kept).</p>}
