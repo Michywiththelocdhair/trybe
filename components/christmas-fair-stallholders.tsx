@@ -39,7 +39,9 @@ export function ChristmasFairStallholders({ stallholders }: { stallholders: Stal
                   className={`flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5 rounded-[20px] border-2 border-[#452C86] p-2.5 pb-3.5 text-left font-[inherit] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#452C86] ${selected ? "bg-[#F7C6DA] outline outline-4 outline-offset-[3px] outline-[#C8312B]" : "bg-[#F4E7F3]"}`}
                 >
                   <span className="relative flex h-[96px] items-center justify-center rounded-[14px] bg-white p-2.5 sm:h-[120px]">
-                    <Image src={s.logo} alt="" width={400} height={400} className="max-h-full w-auto max-w-full object-contain" />
+                    {s.logo
+                      ? <Image src={s.logo} alt="" width={400} height={400} className="max-h-full w-auto max-w-full object-contain" />
+                      : <span aria-hidden="true" className="display text-center text-[22px] uppercase leading-[.95] text-[#452C86] sm:text-[26px]">{s.name}</span>}
                   </span>
                   <span className="text-[14px] font-extrabold leading-tight text-[#452C86] sm:text-[15px]">{s.name}</span>
                   <span className="text-[12px] font-bold text-[#6D5DA8]">{s.kind}</span>
@@ -75,10 +77,12 @@ export function ChristmasFairStallholders({ stallholders }: { stallholders: Stal
                 <h3 className="display m-0 pr-12 text-[30px] uppercase leading-[.95] sm:text-[40px] md:pr-0">{open.name}</h3>
                 <p className="m-0 max-w-[560px] text-[16px] leading-relaxed sm:text-[18px]">{open.bio}</p>
                 <div className="mt-auto flex flex-wrap gap-2.5 pt-1.5">
+{open.instagram ? (
                   <a href={`https://www.instagram.com/${open.instagram}/`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#452C86] px-5 text-[16px] font-extrabold text-white no-underline">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
                     @{open.instagram}<span className="sr-only"> on Instagram (opens in a new tab)</span>
                   </a>
+                  ) : null}
                   {open.website ? (
                     <a href={open.website.url} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-[#452C86] bg-white px-5 text-[16px] font-extrabold text-[#452C86] no-underline">
                       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>

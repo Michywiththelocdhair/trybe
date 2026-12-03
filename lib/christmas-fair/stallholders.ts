@@ -3,7 +3,7 @@
  * /christmas-fair. Every vendor here has agreed to Trybe sharing their
  * business, photos and handle on the website and socials.
  *
- * To add one: put a square-ish logo and 1–3 photos in
+ * To add one: put a square-ish logo (optional) and 1–3 photos in
  * public/images/christmas-fair/stallholders/ and add an entry below. Keep bios
  * to two or three lines. Prices are deliberately not shown.
  */
@@ -14,9 +14,11 @@ export type Stallholder = {
   kind: string;
   category: "Crafts & gifts" | "Food & treats" | "Children’s activities" | "Something else";
   bio: string;
-  logo: string;
+  /** Optional: without one, the tile shows the name as a wordmark. */
+  logo?: string;
   photos: { src: string; alt: string }[];
-  instagram: string;
+  /** Handle without the @. Optional: leave out if it isn't confirmed. */
+  instagram?: string;
   website?: { url: string; label: string };
 };
 
@@ -50,8 +52,9 @@ export const STALLHOLDERS: Stallholder[] = [
     website: { url: "https://house17.co.uk/", label: "house17.co.uk" },
   },
   {
-    id: "bespoke-butterflies",
-    name: "Bespoke Butterflies",
+    id: "curated-wings",
+    // Renamed from Bespoke Butterflies (3 Dec); same logo and photos.
+    name: "Curated Wings",
     kind: "Framed butterflies",
     category: "Crafts & gifts",
     // Per Nyah (26 Nov): show the hand-framed butterflies only, not ornaments.
@@ -59,7 +62,7 @@ export const STALLHOLDERS: Stallholder[] = [
     logo: `${IMG}/bespoke-butterflies-logo.jpg`,
     photos: [{ src: `${IMG}/bespoke-butterflies-1.jpg`, alt: "A blue butterfly in a handmade dark wooden frame" }],
     instagram: "Bespoke_Butterflies",
-    website: { url: "https://visitportobello.com/businesses/bespoke-butterflies/", label: "Visit Portobello" },
+    website: { url: "https://curatedwings.co.uk/", label: "curatedwings.co.uk" },
   },
   {
     id: "cupcake-avenue",
@@ -71,5 +74,60 @@ export const STALLHOLDERS: Stallholder[] = [
     photos: [{ src: `${IMG}/cupcake-avenue-1.jpg`, alt: "A box of festive decorated cupcakes" }],
     instagram: "cupcakeav",
     website: { url: "https://cupcakeavenue.wixsite.com/cupcakeav", label: "Cupcake Avenue" },
+  },
+  // Added 3 Dec from the Tally applications (all consented to website + socials).
+  {
+    id: "helen-brough-studio",
+    name: "Helen Brough Studio",
+    kind: "Glass ornaments & prints",
+    category: "Crafts & gifts",
+    bio: "A festive pop-up of hand-painted, kiln-fired glass Christmas ornaments, framed prints and original watercolours. Thoughtful gifts full of colour, light and the joy of making.",
+    photos: [{ src: `${IMG}/helen-brough-1.jpg`, alt: "A framed watercolour landscape in warm sunset colours" }],
+    // Instagram on the form was "@heken_brough", which looks like a typo, so
+    // it's left off until confirmed.
+    website: { url: "https://www.helenbrough.com/", label: "helenbrough.com" },
+  },
+  {
+    id: "keirai-skincare",
+    name: "KeiRai Skincare",
+    kind: "Natural skincare",
+    category: "Crafts & gifts",
+    bio: "Natural, handmade soaps, bath salts and skincare, made in small batches so every one is fresh. Four festive gift boxes, too.",
+    logo: `${IMG}/keirai-logo.jpg`,
+    photos: [{ src: `${IMG}/keirai-1.jpg`, alt: "KeiRai handmade soaps, bath salts and skincare laid out with spices" }],
+    instagram: "keiraiskincare",
+    website: { url: "https://www.keirai.com/", label: "keirai.com" },
+  },
+  {
+    id: "light-it-up",
+    name: "Light It Up",
+    kind: "Faith & fitness",
+    category: "Something else",
+    bio: "Where faith meets fitness: gospel spin, Pilates and full-body workouts that bring people together to move, grow in confidence and encourage one another. Everyone’s welcome. Move · Grow · Glow.",
+    photos: [{ src: `${IMG}/light-it-up-1.jpg`, alt: "Light It Up gospel spin class poster with two instructors" }],
+    instagram: "lightitupfit_",
+    website: { url: "https://lightitupfit.com/", label: "lightitupfit.com" },
+  },
+  {
+    id: "momola",
+    name: "Momola",
+    kind: "Jewellery & accessories",
+    category: "Crafts & gifts",
+    bio: "A seasonal gift shop of handmade jewellery, scarves, bags, hair accessories and cufflinks.",
+    logo: `${IMG}/momola-logo.jpg`,
+    photos: [{ src: `${IMG}/momola-1.jpg`, alt: "A pair of colourful handmade Momola earrings" }],
+    instagram: "momolalondon",
+    website: { url: "https://www.momola.co.uk/", label: "momola.co.uk" },
+  },
+  {
+    id: "sass-moss",
+    name: "Sass Moss",
+    kind: "Sea moss gels & juices",
+    category: "Food & treats",
+    bio: "Freshly made sea moss gels, juices and wellness shots, with natural ingredients, no added preservatives and a whole lot of love.",
+    logo: `${IMG}/sass-moss-logo.jpg`,
+    photos: [{ src: `${IMG}/sass-moss-1.jpg`, alt: "Three jars of Sass Moss sea moss gel" }],
+    instagram: "sassmoss",
+    website: { url: "https://sassmoss.co.uk/", label: "sassmoss.co.uk" },
   },
 ];
