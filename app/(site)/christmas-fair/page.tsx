@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChristmasFairStallholders } from "@/components/christmas-fair-stallholders";
 import { getChristmasFairData } from "@/lib/christmas-fair/data";
 import { STALLHOLDERS } from "@/lib/christmas-fair/stallholders";
-import { FAIR, FAIR_CHARITY_NAME, charityLine, charityShort, formatPence } from "@/lib/christmas-fair/config";
+import { FAIR, FAIR_CHARITY_NAME, charityLine, charityShort } from "@/lib/christmas-fair/config";
 
 export const metadata: Metadata = {
   title: "Trybe Christmas Fair 2026 at Acres",
@@ -40,7 +40,6 @@ export default async function ChristmasFairPage() {
             </div>
             <div className="order-5 flex flex-wrap gap-3 lg:col-start-1 lg:row-start-5">
               <FairButton href="/christmas-fair/book">Book family tickets · from £2 <span aria-hidden="true">→</span></FairButton>
-              <Link href="/christmas-fair/book?type=vendor" className="inline-flex min-h-14 items-center px-2 text-[16px] font-extrabold text-[#452C86] underline underline-offset-4">Got a stall? Apply for a table</Link>
             </div>
           </div>
           <div className="fair-hero-collage order-3 relative mx-auto mt-3 h-[390px] w-full max-w-[570px] sm:h-[500px] lg:col-start-2 lg:row-start-1 lg:row-span-5 lg:mt-0 lg:h-[560px]">
@@ -113,30 +112,6 @@ export default async function ChristmasFairPage() {
         </div>
       </section>
 
-      <section id="vendors" className="scroll-mt-20 bg-[#FBF5EC] px-4 py-10 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1250px] rounded-[28px] bg-[#1E5B47] px-5 py-9 text-white sm:rounded-[36px] sm:px-10 sm:py-14 lg:px-16">
-          <p className="mb-2 text-sm font-black uppercase tracking-[.16em] text-[#F7C6DA]"><span className="hidden sm:inline">Calling all makers, bakers &amp; play-makers</span><span className="sm:hidden">Makers, bakers &amp; play-makers</span></p>
-          <h2 className="display m-0 text-[clamp(44px,6vw,78px)] uppercase leading-[.88]">Sell to around {FAIR.expectedFamilies} local families in one afternoon</h2>
-          <p className="mt-4 max-w-[800px] text-[18px] leading-relaxed sm:text-[20px]">We’re after children’s activities and festive food most, plus crafts and gifts. Your table and chairs are ready when you arrive. Apply now and pay only once we’ve said yes.</p>
-          <div className="my-5 flex flex-wrap gap-2 text-sm font-extrabold"><span className="rounded-full bg-[#F7C6DA] px-4 py-2 text-[#452C86]">Children&apos;s activities · most wanted</span><span className="rounded-full bg-[#FBF5EC] px-4 py-2 text-[#452C86]">Food &amp; treats</span><span className="rounded-full bg-[#BA85BA] px-4 py-2 text-[#452C86]">Crafts &amp; gifts</span></div>
-          <div className="my-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <VendorFact big={formatPence(FAIR.earlyBirdPricePence)} text={`Early bird table${fair.earlyBirdTablesRemaining < FAIR.earlyBirdTables ? ` (${fair.earlyBirdTablesRemaining} left)` : ""}`} />
-            <VendorFact big="25+" text="Vendors, with tables and chairs provided" />
-            <VendorFact big="45 min" text={`Set-up and pack-down either side (${FAIR.setUpLabel} to ${FAIR.packDownLabel})`} />
-            <VendorFact big="10 Dec" text="Applications close" />
-          </div>
-          <ul className="my-7 grid list-none gap-x-8 gap-y-3 p-0 text-[17px] leading-snug sm:grid-cols-2" aria-label="Good to know">
-                        <VendorPoint><strong>Food is welcome</strong>, and hot drinks served alongside food are fine. We’re not taking drinks-only stalls.</VendorPoint>
-            <VendorPoint><strong>Selling paid sessions or experiences?</strong> Go for it. You take and manage your own bookings.</VendorPoint>
-            <VendorPoint><strong>Insurance:</strong> you’ll need basic one-day event public liability insurance.</VendorPoint>
-            <VendorPoint><strong>Power:</strong> let us know on your application if you need it.</VendorPoint>
-            <VendorPoint><strong>Pay only once you’re approved</strong>, through your own link, within {FAIR.vendorPaymentDays} days.</VendorPoint>
-          </ul>
-          <ol className="my-6 grid list-none gap-3 p-0 sm:grid-cols-4">{[["1", "Apply with a few details"], ["2", "We review & email you"], ["3", `Approved? Pay within ${FAIR.vendorPaymentDays} days`], ["4", "Set up on the day"]].map(([n, label]) => <li key={n} className="flex items-center gap-3"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F7C6DA] font-black text-[#452C86]">{n}</span><strong className="text-[17px]">{label}</strong></li>)}</ol>
-          <Link href="/christmas-fair/book?type=vendor" className="inline-flex min-h-14 items-center rounded-full bg-[#F7C6DA] px-7 font-extrabold text-[#452C86] no-underline">Apply for a table</Link>
-        </div>
-      </section>
-
       <section id="where" className="bg-[#FBF5EC] px-5 py-14 sm:px-8 sm:py-20">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-stretch gap-4">
           <div className="flex min-w-0 flex-[1_1_400px] flex-col justify-center gap-4">
@@ -162,13 +137,9 @@ export default async function ChristmasFairPage() {
           <Question title="What time should we arrive?">Any time between 12 and 5pm.</Question>
           <Question title="Where is it?">At {FAIR.venue}, {FAIR.address}: right by the Westway, just off Portobello Road.</Question>
           <Question title="How do I get in on the day?">Your ticket arrives by email with a QR code as soon as you’ve paid. Show it at the door to be scanned in. We’ll also send a reminder the day before.</Question>
-          <Question title="Vendors: how much is a table?">Early bird tables are {formatPence(FAIR.earlyBirdPricePence)}. You only pay once you’re approved. We’ll email you a payment link, and you’ll have {FAIR.vendorPaymentDays} days to pay before your space is offered to someone else.</Question>
-          <Question title="Vendors: what’s provided, and when do I set up?">All stalls are indoors. Each vendor gets a 6ft table and 2 chairs. You can set up from {FAIR.setUpLabel} and need to be packed down by {FAIR.packDownLabel}. Tell us on your application if you need power.</Question>
-          <Question title="Vendors: can I sell food, drinks or paid sessions?">Food is welcome, and hot drinks served alongside food are fine, but we’re not taking drinks-only stalls. Paid sessions or experiences are fine too. You take and manage your own bookings.</Question>
-          <Question title="Vendors: do I need insurance?">Yes, basic one-day event public liability insurance. Applications close on {FAIR.vendorDeadlineLabel}.</Question>
         </div></div></section>
 
-      <section className="bg-[#FBF5EC] px-5 py-12 sm:px-8 sm:py-16"><div className="relative mx-auto flex max-w-[1320px] flex-col items-center gap-6 overflow-hidden rounded-[36px] bg-[#C8312B] px-6 py-12 text-center text-white sm:px-12 sm:py-20"><span aria-hidden="true" className="fair-final-stamp absolute left-[6%] top-[18%] flex size-[72px] rotate-[-10deg] items-center justify-center bg-[#F7C6DA] text-[30px] font-black text-[#452C86] sm:size-[92px]">19</span><h2 className="display max-w-[900px] text-[clamp(50px,6.5vw,100px)] uppercase leading-[.9]">See you at the fair</h2><p className="text-[18px] sm:text-[20px]">Saturday 19 December, 12–5pm at Acres. Book now while family tickets last.</p><div className="flex flex-wrap justify-center gap-3"><Link href="/christmas-fair/book" className="inline-flex min-h-14 items-center rounded-full bg-white px-7 text-[18px] font-extrabold text-[#C8312B] no-underline">Book family tickets · from £2</Link><Link href="#vendors" className="inline-flex min-h-14 items-center rounded-full border-2 border-white px-7 text-[18px] font-extrabold text-white no-underline">Apply for a table</Link></div></div></section>
+      <section className="bg-[#FBF5EC] px-5 py-12 sm:px-8 sm:py-16"><div className="relative mx-auto flex max-w-[1320px] flex-col items-center gap-6 overflow-hidden rounded-[36px] bg-[#C8312B] px-6 py-12 text-center text-white sm:px-12 sm:py-20"><span aria-hidden="true" className="fair-final-stamp absolute left-[6%] top-[18%] flex size-[72px] rotate-[-10deg] items-center justify-center bg-[#F7C6DA] text-[30px] font-black text-[#452C86] sm:size-[92px]">19</span><h2 className="display max-w-[900px] text-[clamp(50px,6.5vw,100px)] uppercase leading-[.9]">See you at the fair</h2><p className="text-[18px] sm:text-[20px]">Saturday 19 December, 12–5pm at Acres. Book now while family tickets last.</p><div className="flex flex-wrap justify-center gap-3"><Link href="/christmas-fair/book" className="inline-flex min-h-14 items-center rounded-full bg-white px-7 text-[18px] font-extrabold text-[#C8312B] no-underline">Book family tickets · from £2</Link></div></div></section>
       <div className="fair-mobile-ticket-bar fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t-2 border-[#452C86] bg-[#F7C6DA] px-4 py-3 text-[#452C86] shadow-[0_-5px_20px_#452C8640] md:hidden"><div className="leading-tight"><strong className="block text-sm">Donate to enter · from £2</strong><span className="text-xs font-semibold">{FAIR.shortDateLabel} · {FAIR.timeLabel} · Acres</span></div><Link href="/christmas-fair/book" className="inline-flex min-h-11 items-center rounded-full bg-[#C8312B] px-5 text-sm font-extrabold text-white no-underline">Get tickets</Link></div>
     </div>
   );
@@ -177,10 +148,6 @@ export default async function ChristmasFairPage() {
 function FairButton({ href, children, secondary = false }: { href: string; children: React.ReactNode; secondary?: boolean }) {
   return <Link href={href} className={`inline-flex min-h-14 items-center gap-3 rounded-full px-6 text-[16px] font-extrabold no-underline shadow-[0_5px_0_#452C86] transition-transform hover:-translate-y-0.5 ${secondary ? "border-2 border-[#452C86] bg-white text-[#452C86]" : "bg-[#C8312B] text-white"}`}>{children}</Link>;
 }
-
-function VendorPoint({ children }: { children: React.ReactNode }) { return <li className="flex gap-3"><span aria-hidden="true" className="mt-1 text-[#F7C6DA]">✦</span><span>{children}</span></li>; }
-
-function VendorFact({ big, text }: { big: string; text: string }) { return <div className="rounded-[18px] bg-[#FBF5EC] p-5 text-[#452C86]"><strong className="display text-[36px] leading-none">{big}</strong><p className="mb-0 mt-2 text-sm font-bold leading-snug">{text}</p></div>; }
 
 function FairDoor({ number, title, body, color, text, icon }: { number: string; title: React.ReactNode; body: React.ReactNode; color: string; text: string; icon: React.ReactNode }) {
   return <li className={`fair-door relative flex min-h-[220px] flex-col gap-2 rounded-[24px] border-2 border-[#452C86] p-4 sm:min-h-[250px] sm:p-6 ${color} ${text}`}><span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-[#FBF5EC] font-black text-[#452C86] sm:size-11 sm:text-[22px]">{number}</span><span aria-hidden="true" className="display mt-1 text-[42px] leading-none sm:text-[56px]">{icon}</span><h3 className="display mt-auto text-[24px] uppercase leading-[.95] sm:text-[38px]">{title}</h3><p className="m-0 text-[14px] leading-snug sm:text-[17px]">{body}</p></li>;

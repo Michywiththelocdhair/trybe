@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useId, useState } from "react";
 import type { Stallholder } from "@/lib/christmas-fair/stallholders";
 
@@ -23,7 +22,7 @@ export function ChristmasFairStallholders({ stallholders }: { stallholders: Stal
             <p className="m-0 text-sm font-black uppercase tracking-[.16em] text-[#C8312B]">Who’s coming</p>
             <h2 id="stallholders-title" className="display m-0 mt-2 text-[clamp(44px,5.5vw,84px)] uppercase leading-[.9]">Meet the stallholders</h2>
           </div>
-          <p className="m-0 max-w-[440px] text-[17px] leading-relaxed sm:text-[19px]">Local makers, artists and bakers, with more joining every week. Tap a logo to find out more.</p>
+          <p className="m-0 max-w-[440px] text-[17px] leading-relaxed sm:text-[19px]">Local makers, artists and bakers, and more besides. Tap a logo to find out more.</p>
         </div>
 
         <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 min-[480px]:grid-cols-3 sm:gap-4 md:grid-cols-5">
@@ -50,11 +49,11 @@ export function ChristmasFairStallholders({ stallholders }: { stallholders: Stal
             );
           })}
           <li className="flex">
-            <Link href="/christmas-fair/book?type=vendor" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-[20px] border-2 border-[#1E5B47] bg-[#1E5B47] p-3 text-center text-white no-underline transition-transform hover:-translate-y-0.5">
+            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-[20px] border-2 border-[#1E5B47] bg-[#1E5B47] p-3 text-center text-white">
               <span aria-hidden="true" className="flex size-[54px] items-center justify-center rounded-full border-2 border-dashed border-[#F7C6DA] text-[30px] font-black leading-none">+</span>
-              <span className="text-[14px] font-extrabold leading-tight sm:text-[15px]">Your stall here?</span>
-              <span className="text-[12px] font-bold text-[#F7C6DA]">Apply for a table</span>
-            </Link>
+              <span className="text-[14px] font-extrabold leading-tight sm:text-[15px]">And more…</span>
+              <span className="text-[12px] font-bold text-[#F7C6DA]">Come and see on the day</span>
+            </div>
           </li>
         </ul>
 

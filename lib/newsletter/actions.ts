@@ -4,9 +4,7 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import type { NewsletterState } from "@/lib/newsletter/types";
 
-const EMAIL_SUBSCRIPTION_ENDPOINT =
-  "https://a.klaviyo.com/api/profile-subscription-bulk-create-jobs";
-const KLAVIYO_REVISION = "2026-10-15";
+const SENDER_SUBSCRIBERS_ENDPOINT = "https://api.sender.net/v2/subscribers";
 
 export async function subscribeToNewsletter(
   _prev: NewsletterState,
@@ -20,55 +18,38 @@ export async function subscribeToNewsletter(
     return { success: false, error: "Please confirm that you want to receive Trybe email updates." };
   }
 
-  if (!env.KLAVIYO_PRIVATE_API_KEY || !env.KLAVIYO_NEWSLETTER_LIST_ID) {
-    console.error("[newsletter] Klaviyo is not configured");
+  if (!env.SENDER_API_TOKEN || !env.SENDER_NEWSLETTER_GROUP_ID) {
+    console.error("[newsletter] Sender is not configured");
     return { success: false, error: "Signup is temporarily unavailable. Please try again later." };
   }
 
   try {
-    const response = await fetch(EMAIL_SUBSCRIPTION_ENDPOINT, {
+    // Creates the subscriber in Sender and adds them to the newsletter group.
+    // trigger_automation stays on so any welcome automation set up in Sender runs.
+    const response = await fetch(SENDER_SUBSCRIBERS_ENDPOINT, {
       method: "POST",
       cache: "no-store",
       headers: {
-        Authorization: `Klaviyo-API-Key ${env.KLAVIYO_PRIVATE_API_KEY}`,
-        Accept: "application/vnd.api+json",
-        "Content-Type": "application/vnd.api+json",
-        revision: KLAVIYO_REVISION,
+        Authorization: `Bearer ${env.SENDER_API_TOKEN}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        data: {
-          type: "profile-subscription-bulk-create-job",
-          attributes: {
-            profiles: {
-              data: [{
-                type: "profile",
-                attributes: {
-                  email: parsed.data,
-                  subscriptions: {
-                    email: { marketing: { consent: "SUBSCRIBED" } },
-                  },
-                },
-              }],
-            },
-          },
-          relationships: {
-            list: {
-              data: { type: "list", id: env.KLAVIYO_NEWSLETTER_LIST_ID },
-            },
-          },
-        },
+        email: parsed.data,
+        groups: [env.SENDER_NEWSLETTER_GROUP_ID],
+        trigger_automation: true,
       }),
     });
 
     if (!response.ok) {
-      console.error("[newsletter] Klaviyo subscription request failed", {
+      console.error("[newsletter] Sender subscription request failed", {
         status: response.status,
       });
       return { success: false, error: "Something went wrong. Please try again." };
     }
   } catch (error) {
     console.error(
-      "[newsletter] Klaviyo request failed",
+      "[newsletter] Sender request failed",
       error instanceof Error ? error.message : String(error),
     );
     return { success: false, error: "Something went wrong. Please try again." };

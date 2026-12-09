@@ -88,8 +88,12 @@ export function formatLondonDeadline(iso: string): string {
   return `${day}, ${time}`;
 }
 
-export function vendorApplicationsOpen(now = Date.now()): boolean {
-  return now < Date.parse(FAIR.vendorApplicationsCloseAt);
+/**
+ * Vendor applications are closed (9 Dec 2026, Michelle) and the form has been
+ * taken off the site. Approved vendors can still pay from their own page.
+ */
+export function vendorApplicationsOpen(): boolean {
+  return false;
 }
 
 /** True when an ISO timestamp is still in the future. */

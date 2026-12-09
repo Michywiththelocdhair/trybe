@@ -28,7 +28,8 @@ import { matchFreeEntryCode } from "@/lib/christmas-fair/free-codes";
  *  here, with no Stripe; with an extra donation, the hold records the code and
  *  Stripe charges only the extra.
  *
- *  Vendors: startVendorApplication saves the application, then the browser
+ *  Vendors: applications are closed and the form is no longer on the site.
+ *  startVendorApplication saves the application, then the browser
  *  uploads the logo and photos straight to Supabase Storage with signed upload
  *  URLs (createVendorUploadUrls) and calls finishVendorUploads, which records
  *  the files and sends the "application received" emails. Payment happens
@@ -243,7 +244,7 @@ const vendorSchema = z.object({
 export type VendorApplicationResult = { ok: true; token: string } | { ok: false; error: string };
 
 export async function startVendorApplication(formData: FormData): Promise<VendorApplicationResult> {
-  if (!vendorApplicationsOpen()) return { ok: false, error: `Vendor applications closed on ${FAIR.vendorDeadlineLabel}.` };
+  if (!vendorApplicationsOpen()) return { ok: false, error: "Vendor applications are now closed." };
   const parsed = vendorSchema.safeParse(values(formData));
   if (!parsed.success) return { ok: false, error: issueText(parsed.error) };
   const data = parsed.data;

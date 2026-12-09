@@ -116,12 +116,12 @@ From **Developers > API keys**:
 3. Copy `RESEND_API_KEY` from the API Keys page.
 4. The default from address is `Trybe <hello@trybe.uk>` (set via `RESEND_FROM_EMAIL`).
 
-## 4. Klaviyo newsletter
+## 4. Sender newsletter
 
-1. Create a Trybe newsletter list in Klaviyo and choose single or double opt-in for that list.
-2. Create a private API key with `lists:write`, `profiles:write`, and `subscriptions:write` scopes.
-3. Set `KLAVIYO_PRIVATE_API_KEY` and `KLAVIYO_NEWSLETTER_LIST_ID` in the server environment. Keep the private key server-side.
-4. The footer form requires explicit marketing consent before it submits the address to this list.
+1. In [Sender](https://www.sender.net), create a Trybe newsletter group under Subscribers → Groups. Copy its group ID.
+2. Create an API access token under Settings → API access tokens.
+3. Set `SENDER_API_TOKEN` and `SENDER_NEWSLETTER_GROUP_ID` in the server environment. Keep the token server-side.
+4. The footer form requires explicit marketing consent before it submits the address to this group. Any welcome automation you set up in Sender for the group will run on signup.
 
 ---
 
@@ -148,8 +148,8 @@ Set all of these in **Settings > Environment Variables** for Production (and Pre
 | `STRIPE_WEBHOOK_SECRET` | Yes | Stripe webhook signing secret |
 | `RESEND_API_KEY` | Yes | Resend API key |
 | `RESEND_FROM_EMAIL` | No | Default: `Trybe <hello@trybe.uk>` |
-| `KLAVIYO_PRIVATE_API_KEY` | Yes | Klaviyo private API key with list/profile/subscription write scopes |
-| `KLAVIYO_NEWSLETTER_LIST_ID` | Yes | Klaviyo list ID for footer signups |
+| `SENDER_API_TOKEN` | Yes | Sender API access token (server only) |
+| `SENDER_NEWSLETTER_GROUP_ID` | Yes | Sender group ID for footer signups |
 | `NEXT_PUBLIC_SITE_URL` | Yes | `https://trybe.uk` |
 | `BOOKING_HOLD_MINUTES` | No | Default: `15` — how long a pending booking holds capacity |
 | `TERMS_VERSION` | No | Default: `v1-2026-10` — bump when T&Cs change |
@@ -213,7 +213,7 @@ Run through each item after the first production deploy:
 
 ### Newsletter
 - [ ] Submit the newsletter form in the footer with a test email
-- [ ] Check the Klaviyo newsletter list — contact appears (and completes confirmation if double opt-in is enabled)
+- [ ] Check the Sender newsletter group — the subscriber appears
 
 ### SEO & social
 - [ ] Visit `https://trybe.uk/sitemap.xml` — 3 URLs listed
