@@ -73,6 +73,7 @@ const FREE_ENTRY_CODES = [
   "QPCC",
   "QPFOLK",
   "NCT",
+  "LIGHTITUPFAIR",
 ] as const;
 
 const CODES = new Set<string>(FREE_ENTRY_CODES);
