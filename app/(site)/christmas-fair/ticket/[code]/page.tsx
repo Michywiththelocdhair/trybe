@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/container";
 import { formatEventDate } from "@/lib/dates";
 import { supabaseService } from "@/lib/supabase/service";
 import { christmasFairTicketUrl } from "@/lib/email/templates/christmas-fair";
-import { FAIR } from "@/lib/christmas-fair/config";
+import { FAIR, partyLabel } from "@/lib/christmas-fair/config";
 
 export const metadata: Metadata = { title: "Your Christmas Fair Ticket" };
 export const instant = false;
@@ -33,7 +33,7 @@ export default async function ChristmasFairTicketPage({ params }: PageProps<"/ch
           <p className="display m-0 text-3xl">{ticket.ticket_code.slice(0, 8).toUpperCase()}</p>
           <div className="mt-6 rounded-[20px] bg-[#F4E7F3] p-5 text-left">
             <p className="m-0"><strong>Family:</strong> {ticket.family_name}</p>
-            <p className="m-0 mt-1"><strong>Party:</strong> {ticket.adult_count} {ticket.adult_count === 1 ? "adult" : "adults"} · {ticket.child_count} {ticket.child_count === 1 ? "child" : "children"}</p>
+            <p className="m-0 mt-1"><strong>People coming:</strong> {partyLabel(ticket.adult_count, ticket.child_count)}</p>
             <p className="m-0 mt-3 text-sm">Show this QR code at the entrance. You can save this page or use the QR ticket emailed to you.</p>
           </div>
         </div>

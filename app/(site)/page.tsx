@@ -286,9 +286,9 @@ export default function HomePage() {
                     <circle cx="7.5" cy="7.5" r="1.5" />
                   </StrokeIcon>
                   <span>
-                    <strong>£2 adults · £1 kids</strong>
+                    <strong>Free family tickets</strong>
                     <br />
-                    Donated to charity
+                    Donations go to charity
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">

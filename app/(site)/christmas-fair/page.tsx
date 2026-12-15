@@ -27,7 +27,7 @@ export default async function ChristmasFairPage() {
               <span>present</span>
             </p>
             <h1 className="order-1 display my-0 w-full text-[clamp(60px,8vw,128px)] uppercase leading-[.88] tracking-[-.01em] lg:col-start-1 lg:row-start-2">Trybe <span className="text-[#C8312B]">Christmas</span> Fair</h1>
-            <p className="order-2 w-full max-w-[570px] text-[20px] leading-[1.5] sm:text-[21px] lg:col-start-1 lg:row-start-3">Workshops, a DJ and local stalls for the whole family. Every ticket is a donation, and all of it goes to {charityLine}.</p>
+            <p className="order-2 w-full max-w-[570px] text-[20px] leading-[1.5] sm:text-[21px] lg:col-start-1 lg:row-start-3">Workshops, a DJ and local stalls for the whole family. Entry is free, and any donations go to {charityLine}.</p>
             <div className="fair-ticket order-4 my-5 flex w-full max-w-[600px] overflow-hidden rounded-[22px] bg-white shadow-[0_7px_0_#452C86] sm:my-6 lg:col-start-1 lg:row-start-4">
               <div className="flex w-[118px] shrink-0 flex-col items-center justify-center bg-[#C8312B] px-3 py-4 text-center text-white sm:w-[144px]">
                 <span className="text-xs font-black uppercase tracking-widest">Saturday</span><strong className="display text-[56px] leading-none sm:text-[76px]">19</strong><span className="text-xs font-black uppercase tracking-widest">Dec 2026</span>
@@ -35,11 +35,11 @@ export default async function ChristmasFairPage() {
               <div className="flex flex-1 flex-col justify-center gap-1 border-l-2 border-dashed border-[#F7C6DA] px-4 py-4 sm:px-6">
                 <strong className="text-[18px] sm:text-[20px]">{FAIR.timeLabel} · arrive any time</strong>
                 <span className="text-[14px] font-semibold sm:text-[16px]">{FAIR.venue}, {FAIR.address}</span>
-                <span className="text-[14px] font-semibold sm:text-[16px]">£2 adults · £1 kids, all donated to {charityShort}</span>
+                <span className="text-[14px] font-semibold sm:text-[16px]">Free entry · donations welcome</span>
               </div>
             </div>
             <div className="order-5 flex flex-wrap gap-3 lg:col-start-1 lg:row-start-5">
-              <FairButton href="/christmas-fair/book">Book family tickets · from £2 <span aria-hidden="true">→</span></FairButton>
+              <FairButton href="/christmas-fair/book">Book free tickets <span aria-hidden="true">→</span></FairButton>
             </div>
           </div>
           <div className="fair-hero-collage order-3 relative mx-auto mt-3 h-[390px] w-full max-w-[570px] sm:h-[500px] lg:col-start-2 lg:row-start-1 lg:row-span-5 lg:mt-0 lg:h-[560px]">
@@ -61,12 +61,12 @@ export default async function ChristmasFairPage() {
           <div className="flex flex-col items-start gap-5">
             <p className="m-0 text-sm font-black uppercase tracking-[.16em] text-[#C8312B]">Acres × Trybe</p>
             <a href={FAIR.acresUrl} target="_blank" rel="noreferrer" aria-label="Acres website (opens in a new tab)" className="block"><Image src="/images/acres-logo.png" alt="Acres" width={800} height={181} className="h-auto w-[240px] sm:w-[300px]" /></a>
-            <h2 className="display m-0 text-[clamp(40px,5vw,72px)] uppercase leading-[.9]">Every ticket gives back</h2>
+            <h2 className="display m-0 text-[clamp(40px,5vw,72px)] uppercase leading-[.9]">Free entry, giving back</h2>
           </div>
           <div className="flex flex-col gap-4 text-[18px] leading-relaxed sm:text-[19px]">
             <p className="m-0">The Trybe Christmas Fair is a joint venture between <a href={FAIR.acresUrl} target="_blank" rel="noreferrer" className="font-bold underline">Acres</a> and <a href={FAIR.trybeUrl} className="font-bold underline">Trybe</a>. Trybe puts on events every year, and this Christmas we’re teaming up with Acres to give back.</p>
-            <p className="m-0">Entry is a <strong>£2 donation per adult and £1 per child</strong>. <strong>All of it goes to {charityLine}</strong>{FAIR_CHARITY_NAME ? "." : ", and we’ll email everyone who’s booked when we name it."} Add a little extra when you book if you can.</p>
-            <Link href="/christmas-fair/book" className="mt-2 inline-flex min-h-14 items-center self-start rounded-full bg-[#C8312B] px-7 text-[17px] font-extrabold text-white no-underline shadow-[0_5px_0_#452C86]">Book family tickets · from £2</Link>
+            <p className="m-0"><strong>Entry is free.</strong> If you’d like to give something when you book, <strong>every penny goes to {charityLine}</strong>{FAIR_CHARITY_NAME ? "." : ", and we’ll email everyone who’s booked when we name it."}</p>
+            <Link href="/christmas-fair/book" className="mt-2 inline-flex min-h-14 items-center self-start rounded-full bg-[#C8312B] px-7 text-[17px] font-extrabold text-white no-underline shadow-[0_5px_0_#452C86]">Book free tickets</Link>
           </div>
         </div>
       </section>
@@ -83,9 +83,9 @@ export default async function ChristmasFairPage() {
               <FairDoor number="3" title="Workshops & activities" body="Hands-on fun for little ones. Line-up announced soon." color="bg-[#F7C6DA]" text="text-[#452C86]" icon="☆" />
               <FairDoor number="4" title="Food & treats" body="Festive food from local vendors. Line-up announced soon." color="bg-white" text="text-[#452C86]" icon="♧" />
               <FairDoor number="5" title="Crafts & gifts" body="Pick up Christmas presents from local makers." color="bg-[#BA85BA]" text="text-[#452C86]" icon="✦" />
-              <FairDoor number="6" title="Giving back" body={`Every penny of your entry goes to ${charityShort}.`} color="bg-[#C8312B]" text="text-white" icon="♥" />
+              <FairDoor number="6" title="Giving back" body={`Every penny donated goes to ${charityShort}.`} color="bg-[#C8312B]" text="text-white" icon="♥" />
             </ol>
-            <Link href="/christmas-fair/book" className="inline-flex min-h-14 items-center rounded-full bg-[#C8312B] px-7 text-[17px] font-extrabold text-white no-underline">Book family tickets · from £2</Link>
+            <Link href="/christmas-fair/book" className="inline-flex min-h-14 items-center rounded-full bg-[#C8312B] px-7 text-[17px] font-extrabold text-white no-underline">Book free tickets</Link>
           </div>
         </div>
       </section>
@@ -99,11 +99,11 @@ export default async function ChristmasFairPage() {
           <div>
             <p className="mb-3 text-sm font-black uppercase tracking-[.16em] text-[#C8312B]">For families</p>
             <h2 className="display m-0 text-[clamp(46px,5.5vw,84px)] uppercase leading-[.9]">Book once, bring everyone</h2>
-            <p className="mt-5 max-w-[590px] text-[19px] leading-relaxed">One ticket covers up to {FAIR.maxPeoplePerTicket} of you. Tell us how many adults and children are coming, pay your donation, and your QR ticket lands in your inbox. Only {fair.familyLimit} family tickets are available.</p>
+            <p className="mt-5 max-w-[590px] text-[19px] leading-relaxed">It’s free. Give us your name, email and how many of you are coming, and your QR ticket lands in your inbox. One booking covers up to {FAIR.maxPeoplePerTicket} people, and places are limited to {fair.familyLimit} bookings.</p>
             <ol className="mt-7 flex list-none flex-col gap-4 p-0">
-              {[["1", "Book your family ticket", "£2 per adult and £1 per child, plus a little extra if you can."], ["2", "Pay securely", "Checkout is handled by Stripe."], ["3", "Check your inbox", "Your QR ticket arrives by email, with a reminder the day before."], ["4", "Scan & enjoy", `Show your QR code at the door. Arrive any time, ${FAIR.timeLabel}.`]].map(([n, title, detail]) => <li key={n} className="flex items-start gap-4"><span className="fair-step-number flex size-[52px] shrink-0 items-center justify-center font-black text-white">{n}</span><span className="flex flex-col"><strong className="text-[19px]">{title}</strong><span className="text-[17px] leading-snug">{detail}</span></span></li>)}
+              {[["1", "Book for free", "Just your name, email and how many of you are coming."], ["2", "Donate if you like", "It’s optional. Donations are taken securely by Stripe."], ["3", "Check your inbox", "Your QR ticket arrives by email, with a reminder the day before."], ["4", "Scan & enjoy", `Show your QR code at the door. Arrive any time, ${FAIR.timeLabel}.`]].map(([n, title, detail]) => <li key={n} className="flex items-start gap-4"><span className="fair-step-number flex size-[52px] shrink-0 items-center justify-center font-black text-white">{n}</span><span className="flex flex-col"><strong className="text-[19px]">{title}</strong><span className="text-[17px] leading-snug">{detail}</span></span></li>)}
             </ol>
-            <Link href="/christmas-fair/book" className="mt-7 inline-flex min-h-14 items-center rounded-full bg-[#C8312B] px-7 text-[17px] font-extrabold text-white no-underline shadow-[0_5px_0_#452C86] hover:-translate-y-0.5">Book family tickets · from £2</Link>
+            <Link href="/christmas-fair/book" className="mt-7 inline-flex min-h-14 items-center rounded-full bg-[#C8312B] px-7 text-[17px] font-extrabold text-white no-underline shadow-[0_5px_0_#452C86] hover:-translate-y-0.5">Book free tickets</Link>
           </div>
           <div role="img" aria-label="Example family ticket with QR code" className="fair-ticket relative mx-auto hidden w-full max-w-[520px] rotate-[-3deg] overflow-hidden rounded-[26px] bg-[#452C86] text-white shadow-[0_12px_28px_#452C8629] md:flex">
             <div className="flex min-w-0 flex-1 flex-col gap-3 px-8 py-8"><span className="text-sm font-extrabold tracking-[.14em] text-[#F7C6DA]">ADMIT ONE FAMILY</span><h3 className="display text-[40px] uppercase leading-[.9]">Trybe Christmas Fair</h3><p className="text-[17px] text-[#F4E7F3]">Sat 19 Dec 2026 · {FAIR.timeLabel} · Acres</p><div className="mt-1 flex flex-wrap gap-2"><span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold">2 adults</span><span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold">3 children</span></div></div>
@@ -131,16 +131,16 @@ export default async function ChristmasFairPage() {
       </section>
 
       <section id="faq" className="bg-[#FBF5EC] py-14 sm:py-20"><div className="mx-auto grid max-w-[1200px] gap-8 px-5 sm:px-8 md:grid-cols-[.7fr_1.3fr]"><div><p className="mb-2 text-sm font-black uppercase tracking-widest text-[#C8312B]">FAQs</p><h2 className="display m-0 text-[clamp(42px,5vw,64px)] uppercase leading-[.9]">Good to know</h2></div><div className="flex flex-col gap-3">
-          <Question defaultOpen title="How much is entry?">A £2 donation per adult and £1 per child, plus a little extra if you can. All of it goes to {charityLine}{FAIR_CHARITY_NAME ? "." : ", and we’ll email everyone who’s booked when we name it."}</Question>
-          <Question title="How many tickets do we need?">One ticket covers your whole family, up to {FAIR.maxPeoplePerTicket} people. When you book, just tell us how many adults and children are coming. Places are limited to {fair.familyLimit} families.</Question>
+          <Question defaultOpen title="How much is entry?">Entry is free. You can choose to make a donation when you book, and all of it goes to {charityLine}{FAIR_CHARITY_NAME ? "." : ", and we’ll email everyone who’s booked when we name it."}</Question>
+          <Question title="How many tickets do we need?">One booking covers your whole group, up to {FAIR.maxPeoplePerTicket} people. Just tell us how many of you are coming, grown-ups and children together. Places are limited to {fair.familyLimit} bookings.</Question>
           <Question title="Can we just turn up on the day?">Yes, as long as there are tickets left. We’ll sell them on the day until they run out, so booking ahead is the safest way to make sure you get in.</Question>
           <Question title="What time should we arrive?">Any time between 12 and 5pm.</Question>
           <Question title="Where is it?">At {FAIR.venue}, {FAIR.address}: right by the Westway, just off Portobello Road.</Question>
-          <Question title="How do I get in on the day?">Your ticket arrives by email with a QR code as soon as you’ve paid. Show it at the door to be scanned in. We’ll also send a reminder the day before.</Question>
+          <Question title="How do I get in on the day?">Your ticket arrives by email with a QR code as soon as you’ve booked. Show it at the door to be scanned in. We’ll also send a reminder the day before.</Question>
         </div></div></section>
 
-      <section className="bg-[#FBF5EC] px-5 py-12 sm:px-8 sm:py-16"><div className="relative mx-auto flex max-w-[1320px] flex-col items-center gap-6 overflow-hidden rounded-[36px] bg-[#C8312B] px-6 py-12 text-center text-white sm:px-12 sm:py-20"><span aria-hidden="true" className="fair-final-stamp absolute left-[6%] top-[18%] flex size-[72px] rotate-[-10deg] items-center justify-center bg-[#F7C6DA] text-[30px] font-black text-[#452C86] sm:size-[92px]">19</span><h2 className="display max-w-[900px] text-[clamp(50px,6.5vw,100px)] uppercase leading-[.9]">See you at the fair</h2><p className="text-[18px] sm:text-[20px]">Saturday 19 December, 12–5pm at Acres. Book now while family tickets last.</p><div className="flex flex-wrap justify-center gap-3"><Link href="/christmas-fair/book" className="inline-flex min-h-14 items-center rounded-full bg-white px-7 text-[18px] font-extrabold text-[#C8312B] no-underline">Book family tickets · from £2</Link></div></div></section>
-      <div className="fair-mobile-ticket-bar fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t-2 border-[#452C86] bg-[#F7C6DA] px-4 py-3 text-[#452C86] shadow-[0_-5px_20px_#452C8640] md:hidden"><div className="leading-tight"><strong className="block text-sm">Donate to enter · from £2</strong><span className="text-xs font-semibold">{FAIR.shortDateLabel} · {FAIR.timeLabel} · Acres</span></div><Link href="/christmas-fair/book" className="inline-flex min-h-11 items-center rounded-full bg-[#C8312B] px-5 text-sm font-extrabold text-white no-underline">Get tickets</Link></div>
+      <section className="bg-[#FBF5EC] px-5 py-12 sm:px-8 sm:py-16"><div className="relative mx-auto flex max-w-[1320px] flex-col items-center gap-6 overflow-hidden rounded-[36px] bg-[#C8312B] px-6 py-12 text-center text-white sm:px-12 sm:py-20"><span aria-hidden="true" className="fair-final-stamp absolute left-[6%] top-[18%] flex size-[72px] rotate-[-10deg] items-center justify-center bg-[#F7C6DA] text-[30px] font-black text-[#452C86] sm:size-[92px]">19</span><h2 className="display max-w-[900px] text-[clamp(50px,6.5vw,100px)] uppercase leading-[.9]">See you at the fair</h2><p className="text-[18px] sm:text-[20px]">Saturday 19 December, 12–5pm at Acres. Book now while tickets last. It’s free.</p><div className="flex flex-wrap justify-center gap-3"><Link href="/christmas-fair/book" className="inline-flex min-h-14 items-center rounded-full bg-white px-7 text-[18px] font-extrabold text-[#C8312B] no-underline">Book free tickets</Link></div></div></section>
+      <div className="fair-mobile-ticket-bar fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t-2 border-[#452C86] bg-[#F7C6DA] px-4 py-3 text-[#452C86] shadow-[0_-5px_20px_#452C8640] md:hidden"><div className="leading-tight"><strong className="block text-sm">Free entry · book now</strong><span className="text-xs font-semibold">{FAIR.shortDateLabel} · {FAIR.timeLabel} · Acres</span></div><Link href="/christmas-fair/book" className="inline-flex min-h-11 items-center rounded-full bg-[#C8312B] px-5 text-sm font-extrabold text-white no-underline">Get tickets</Link></div>
     </div>
   );
 }

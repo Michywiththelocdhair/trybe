@@ -9,7 +9,7 @@ import { ChristmasFairAdminNotice } from "@/lib/email/templates/christmas-fair";
 import { Card, DetailRow, firstName, getSiteUrl, p } from "@/lib/email/templates/shared";
 import { supabaseService } from "@/lib/supabase/service";
 import type { Database, EditableEmailKey } from "@/lib/supabase/types";
-import { FAIR, charityLine, formatLondonDeadline, formatPence, vendorCategoryLabel } from "./config";
+import { FAIR, charityLine, formatLondonDeadline, formatPence, partyLabel, vendorCategoryLabel } from "./config";
 
 type Db = ReturnType<typeof supabaseService>;
 type TicketRow = Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
@@ -52,7 +52,7 @@ function ticketAmount(ticket: FairTicketEmailData): number {
 }
 
 function familySize(ticket: FairTicketEmailData) {
-  return `${ticket.adult_count} ${ticket.adult_count === 1 ? "adult" : "adults"} · ${ticket.child_count} ${ticket.child_count === 1 ? "child" : "children"}`;
+  return partyLabel(ticket.adult_count, ticket.child_count);
 }
 
 function ticketValues(ticket: FairTicketEmailData): Record<string, string> {
@@ -62,6 +62,7 @@ function ticketValues(ticket: FairTicketEmailData): Record<string, string> {
     family_name: ticket.family_name,
     adults: String(ticket.adult_count),
     children: String(ticket.child_count),
+    people: String(ticket.adult_count + ticket.child_count),
     amount_paid: formatPence(ticketAmount(ticket)),
     entry_code: ticket.free_entry_code ?? "",
   };
@@ -69,9 +70,13 @@ function ticketValues(ticket: FairTicketEmailData): Record<string, string> {
 
 type TicketEmailKey = "fair_ticket_confirmation" | "fair_ticket_free_confirmation" | "fair_ticket_reminder";
 
-/** Free-code families get their own confirmation, with nothing about donations. */
+/**
+ * Free tickets (every booking since entry became free on 15 Dec, and earlier
+ * free-code bookings) get the free confirmation, with nothing about an entry
+ * donation. Families who paid the old £2/£1 entry donation get the original.
+ */
 function confirmationKey(ticket: FairTicketEmailData): "fair_ticket_confirmation" | "fair_ticket_free_confirmation" {
-  return ticket.free_entry_code ? "fair_ticket_free_confirmation" : "fair_ticket_confirmation";
+  return ticket.free_entry_code || ticket.minimum_donation_pence === 0 ? "fair_ticket_free_confirmation" : "fair_ticket_confirmation";
 }
 
 function vendorValues(vendor: FairVendorEmailData): Record<string, string> {
@@ -113,12 +118,12 @@ export function buildTicketEmail(key: TicketEmailKey, copy: EditableTemplateCopy
     <Card>
       <DetailRow label="When" value={`${FAIR.dateLabel} · ${FAIR.timeLabel}, arrive any time`} />
       <DetailRow label="Where" value={`${VENUE_LINE} (${FAIR.directions.toLowerCase()})`} />
-      <DetailRow label="Family size" value={familySize(ticket)} />
+      <DetailRow label="People coming" value={familySize(ticket)} />
       {key !== "fair_ticket_reminder" ? (
         <>
           {key === "fair_ticket_free_confirmation"
             ? <>
-                <DetailRow label="Entry" value="Free entry with your code" />
+                <DetailRow label="Entry" value={ticket.free_entry_code ? "Free entry with your code" : "Free"} />
                 {ticketAmount(ticket) > 0 ? <DetailRow label="Your donation" value={`${formatPence(ticketAmount(ticket))}, going to ${charityLine}. Thank you!`} /> : null}
               </>
             : <DetailRow label="Entry donation" value={`${formatPence(ticketAmount(ticket))}, all going to ${charityLine}`} />}
@@ -279,9 +284,11 @@ const SAMPLE_TICKET: FairTicketEmailData = {
 const SAMPLE_FREE_TICKET: FairTicketEmailData = {
   ...SAMPLE_TICKET,
   amount_paid_pence: 0,
+  adult_count: 5,
+  child_count: 0,
   minimum_donation_pence: 0,
   extra_donation_pence: 0,
-  free_entry_code: "PORTOBELLO",
+  free_entry_code: null,
 };
 
 function isTicketKey(key: EditableEmailKey): key is TicketEmailKey {

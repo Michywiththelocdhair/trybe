@@ -11,7 +11,7 @@ import {
 } from "@/lib/email/templates/reminder-48h";
 import { ThankYouEmail, thankYouSubject } from "@/lib/email/templates/thank-you";
 import { supabaseService } from "@/lib/supabase/service";
-import { FAIR, vendorCategoryLabel } from "@/lib/christmas-fair/config";
+import { FAIR, partyLabel, vendorCategoryLabel } from "@/lib/christmas-fair/config";
 import {
   sendFairAdminNotice,
   sendTicketConfirmation,
@@ -209,7 +209,7 @@ async function runChristmasFairEmails(db: Db, errors: string[]) {
       const result = await sendFairAdminNotice("New Christmas Fair family ticket", [
         `Family: ${ticket.family_name}`,
         `Email: ${ticket.email}${ticket.phone ? ` · ${ticket.phone}` : ""}`,
-        `Party: ${ticket.adult_count} adults, ${ticket.child_count} children`,
+        `People coming: ${partyLabel(ticket.adult_count, ticket.child_count)}`,
         ...(ticket.free_entry_code ? [`Free entry code: ${ticket.free_entry_code}`] : []),
       ], { kind: "christmas_fair_ticket", id: ticket.id });
       if (result.sent) {

@@ -301,7 +301,7 @@ export interface Database {
         Returns: Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
       };
       create_christmas_fair_free_ticket: {
-        Args: { p_family_name: string; p_email: string; p_phone: string | null; p_adult_count: number; p_child_count: number; p_free_entry_code: string; p_terms_version: string };
+        Args: { p_family_name: string; p_email: string; p_phone: string | null; p_adult_count: number; p_child_count: number; p_free_entry_code: string | null; p_terms_version: string };
         Returns: Database["public"]["Tables"]["christmas_fair_tickets"]["Row"];
       };
       approve_christmas_fair_vendor: {

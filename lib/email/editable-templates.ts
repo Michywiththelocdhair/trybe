@@ -37,15 +37,16 @@ const EVENT_PLACEHOLDERS: Placeholder[] = [
 const FAMILY_PLACEHOLDERS: Placeholder[] = [
   { key: "first_name", description: "Lead adult’s first name", sample: "Amara" },
   { key: "family_name", description: "Lead adult’s full name", sample: "Amara Okafor" },
-  { key: "adults", description: "Number of adults", sample: "2" },
-  { key: "children", description: "Number of children", sample: "3" },
+  { key: "people", description: "Number of people coming", sample: "5" },
+  { key: "adults", description: "Number of adults (older bookings only)", sample: "2" },
+  { key: "children", description: "Number of children (older bookings only)", sample: "3" },
   { key: "amount_paid", description: "Total donation paid", sample: "£12" },
   ...EVENT_PLACEHOLDERS,
 ];
 
 const FREE_FAMILY_PLACEHOLDERS: Placeholder[] = [
   ...FAMILY_PLACEHOLDERS,
-  { key: "entry_code", description: "The free entry code they used", sample: "PORTOBELLO" },
+  { key: "entry_code", description: "The free entry code they used (older bookings only; blank for new ones)", sample: "" },
 ];
 
 const VENDOR_PLACEHOLDERS: Placeholder[] = [
@@ -61,7 +62,7 @@ export const EDITABLE_TEMPLATES: Record<EditableEmailKey, EditableTemplateDefini
   fair_ticket_confirmation: {
     key: "fair_ticket_confirmation",
     name: "Family ticket confirmation",
-    description: "Sent when a family’s payment goes through. Includes their QR ticket.",
+    description: "Sent to families who paid the old £2/£1 entry donation (before entry became free on 15 Dec). New bookings get the free entry confirmation instead. Includes their QR ticket.",
     hasButton: true,
     subject: "Your Trybe Christmas Fair ticket 🎄",
     heading: "You’re coming to the fair!",
@@ -76,14 +77,14 @@ export const EDITABLE_TEMPLATES: Record<EditableEmailKey, EditableTemplateDefini
   },
   fair_ticket_free_confirmation: {
     key: "fair_ticket_free_confirmation",
-    name: "Family ticket confirmation (free code)",
-    description: "Sent when a family books with a free entry code (whether or not they also donated). Includes their QR ticket. Any donation is shown in the details box.",
+    name: "Family ticket confirmation (free entry)",
+    description: "Sent when a family books a free ticket, whether or not they also donated (entry is free from 15 Dec; earlier free-code bookings got this too). Includes their QR ticket. Any donation is shown in the details box.",
     hasButton: true,
     subject: "Your Trybe Christmas Fair ticket 🎄",
     heading: "You’re coming to the fair!",
     body: [
       "Hi {{first_name}},",
-      "Thank you for booking. Your family ticket for the Trybe Christmas Fair is confirmed, with free entry using your code. Show the QR code below when you arrive. You can come any time between 12 and 5pm.",
+      "Thank you for booking. Your free family ticket for the Trybe Christmas Fair is confirmed. Show the QR code below when you arrive. You can come any time between 12 and 5pm.",
       "See you on {{event_date}}!",
     ].join("\n\n"),
     buttonLabel: "View your ticket",

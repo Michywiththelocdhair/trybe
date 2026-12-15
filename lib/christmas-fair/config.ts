@@ -74,6 +74,17 @@ export function formatPence(pence: number): string {
   return Number.isInteger(pounds) ? `£${pounds}` : `£${pounds.toFixed(2)}`;
 }
 
+/**
+ * How many people a ticket is for. New bookings only ask for a headcount
+ * (stored as adult_count, with child_count 0); older bookings split adults
+ * and children, so that split is still shown for them.
+ */
+export function partyLabel(adults: number, children: number): string {
+  const total = adults + children;
+  const people = `${total} ${total === 1 ? "person" : "people"}`;
+  return children > 0 ? `${people} (${adults} ${adults === 1 ? "adult" : "adults"}, ${children} ${children === 1 ? "child" : "children"})` : people;
+}
+
 export function minimumDonationPence(adults: number, children: number): number {
   return adults * FAIR.adultMinimumPence + children * FAIR.childMinimumPence;
 }

@@ -16,7 +16,7 @@ import { formatLondonTime } from "@/lib/dates";
 import { requireEnv } from "@/lib/env";
 import { stripe } from "@/lib/stripe";
 import { supabaseService } from "@/lib/supabase/service";
-import { formatPence } from "@/lib/christmas-fair/config";
+import { formatPence, partyLabel } from "@/lib/christmas-fair/config";
 import {
   sendFairAdminNotice,
   sendTicketConfirmation,
@@ -525,8 +525,8 @@ async function confirmFairTicket(db: Db, session: Stripe.Checkout.Session): Prom
   const notice = await sendFairAdminNotice("New Christmas Fair family ticket", [
     `Family: ${ticket.family_name}`,
     `Email: ${ticket.email}${ticket.phone ? ` · ${ticket.phone}` : ""}`,
-    `Party: ${ticket.adult_count} adults, ${ticket.child_count} children`,
-    `Donation paid: ${formatPence(paid.amount_paid_pence)}${ticket.free_entry_code ? "" : ticket.extra_donation_pence > 0 ? ` (including ${formatPence(ticket.extra_donation_pence)} extra)` : ""}`,
+    `People coming: ${partyLabel(ticket.adult_count, ticket.child_count)}`,
+    `Donation paid: ${formatPence(paid.amount_paid_pence)}${ticket.free_entry_code || ticket.minimum_donation_pence === 0 ? "" : ticket.extra_donation_pence > 0 ? ` (including ${formatPence(ticket.extra_donation_pence)} extra)` : ""}`,
     ...(ticket.free_entry_code ? [`Free entry code: ${ticket.free_entry_code} (donated anyway)`] : []),
   ], { kind: "christmas_fair_ticket", id: ticket.id });
   if (notice.sent) await db.from("christmas_fair_tickets").update({ admin_notified_at: new Date().toISOString() }).eq("id", ticket.id);
