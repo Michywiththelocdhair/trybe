@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: { absolute: "MumsterClass privacy notice | Trybe" },
   description: "What happens to your name and email when you sign up for the free MumsterClass video.",
   alternates: { canonical: "/mumsterclass/privacy" },
+  // Hidden from search until launch. Remove this and add the page to app/sitemap.ts.
+  robots: { index: false, follow: false },
 };
 
 const SECTIONS: { heading: string; body: React.ReactNode[] }[] = [

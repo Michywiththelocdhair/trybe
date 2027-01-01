@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   title: { absolute: `${TITLE} | Trybe` },
   description: DESCRIPTION,
   alternates: { canonical: "/mumsterclass" },
+  // Hidden from search until launch. Remove this and add the page to app/sitemap.ts.
+  robots: { index: false, follow: false },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
