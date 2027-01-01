@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./mumsterclass.css";
-import { SenderForm } from "./sender-form";
+import { SignupForm } from "./signup-form";
 import { StickyCta } from "./sticky-cta";
 import { VoiceNote } from "./voice-note";
 
@@ -50,7 +50,7 @@ const HEAD_LIST = [
 
 const STEPS = [
   "Pop your name and email in.",
-  "Watch the free 15-minute video.",
+  "Check your inbox and watch the free 15-minute video.",
   "Say your week out loud and get it sorted.",
 ];
 
@@ -123,7 +123,7 @@ export default function MumsterClassPage() {
             <p className="lead lil">
               Get the dates, clubs and costumes sorted with one voice note.
             </p>
-            <SenderForm />
+            <SignupForm />
           </div>
         </section>
 
