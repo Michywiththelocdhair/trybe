@@ -23,7 +23,7 @@ const SECTIONS: { heading: string; body: React.ReactNode[] }[] = [
   {
     heading: "What we collect",
     body: [
-      "Your email address, and your first name if you give it. Our sign-up form also records basic technical details, such as when the form was viewed and when you signed up.",
+      "Your email address, and your first name if you give it. We also keep a record of when you signed up.",
       "Please don't send us your children's details. We don't need them for this.",
     ],
   },
@@ -37,7 +37,7 @@ const SECTIONS: { heading: string; body: React.ReactNode[] }[] = [
   {
     heading: "Who else handles it",
     body: [
-      "We use Sender to run our sign-up form and send our emails, and Vercel to host this website. They handle your information so they can provide those services to us, and this may involve other countries. We never sell your details.",
+      "We use Sender to store our email list and send our emails, and Vercel to host this website. They handle your information so they can provide those services to us, and this may involve other countries. We never sell your details.",
     ],
   },
   {
