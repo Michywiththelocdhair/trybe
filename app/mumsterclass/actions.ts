@@ -12,6 +12,8 @@ export type SignupState = {
 } | null;
 
 const SENDER_SUBSCRIBERS_ENDPOINT = "https://api.sender.net/v2/subscribers";
+/** The "MumsterClass" group in Sender. Joining it starts the video emails. Not a secret. */
+const MUMSTERCLASS_GROUP_ID = "b2EP8N";
 const TRY_AGAIN = "That didn't go through. Please try again in a moment.";
 
 export async function signUpForVideo(_prev: SignupState, formData: FormData): Promise<SignupState> {
@@ -29,9 +31,7 @@ export async function signUpForVideo(_prev: SignupState, formData: FormData): Pr
     return fail("Tick the box so I'm allowed to email you.");
   }
 
-  // Falls back to the newsletter group until MumsterClass has its own.
-  const group = env.SENDER_MUMSTERCLASS_GROUP_ID || env.SENDER_NEWSLETTER_GROUP_ID;
-  if (!env.SENDER_API_TOKEN || !group) {
+  if (!env.SENDER_API_TOKEN) {
     console.error("[mumsterclass] Sender is not configured");
     return fail("Sign-up isn't working right now. Please try again later.");
   }
@@ -49,7 +49,7 @@ export async function signUpForVideo(_prev: SignupState, formData: FormData): Pr
       body: JSON.stringify({
         email,
         ...(name ? { firstname: name } : {}),
-        groups: [group],
+        groups: [MUMSTERCLASS_GROUP_ID],
         trigger_automation: true,
       }),
     });
