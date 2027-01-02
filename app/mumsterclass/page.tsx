@@ -88,7 +88,11 @@ const FAQ = [
   ["Is it a live Zoom?", "No. It's pre-recorded. Watch it whenever suits you."],
   [
     "Do I need to buy anything?",
-    "The video and guide are free. The helpers run on an app you talk to. There are lots to choose from, most have a free trial, and I show you one with a free version.",
+    "Nope. The video and Starter Guide are free. Just press play and see what's possible.",
+  ],
+  [
+    "Do I need to pay for the AI app?",
+    "Not to watch the video, that's free! It shows you how I use AI to help me as a mum. Want your own helper after that? The app I use is free to try for 14 days, then it's a monthly plan. Love it? Keep it. Not for you? Just cancel before the 14 days are up. I explain it all in the video.",
   ],
   [
     "What actually is a helper?",
