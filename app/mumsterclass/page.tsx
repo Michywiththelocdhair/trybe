@@ -91,6 +91,10 @@ const FAQ = [
     "The video and guide are free. The helpers run on an app you talk to. There are lots to choose from, most have a free trial, and I show you one with a free version.",
   ],
   [
+    "Do I need to pay for the AI app?",
+    "No, you can start for free. Your helper works on the free version of apps like Grok, so you can try it and see if you love it. If you end up using it loads every day, you might hit the free limit, and then the app's own paid plan gives you more. That's up to you and paid to them, not to me. You only pay if you're actually using it.",
+  ],
+  [
     "What actually is a helper?",
     "Think of it as someone who remembers stuff for you. You just tell it, like a voice note to a mate.",
   ],
