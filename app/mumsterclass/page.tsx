@@ -88,11 +88,11 @@ const FAQ = [
   ["Is it a live Zoom?", "No. It's pre-recorded. Watch it whenever suits you."],
   [
     "Do I need to buy anything?",
-    "The video and guide are free. The helpers run on an app you talk to. There are lots to choose from, most have a free trial, and I show you one with a free version.",
+    "No. The video and guide are free. The helpers run on an app you talk to, and you can try that free first too.",
   ],
   [
     "Do I need to pay for the AI app?",
-    "No, you can start for free. Your helper works on the free version of apps like Grok, so you can try it and see if you love it. If you end up using it loads every day, you might hit the free limit, and then the app's own paid plan gives you more. That's up to you and paid to them, not to me. You only pay if you're actually using it.",
+    "You can try it free first. In the video I use Grok, which gave me a 14-day free trial. After that it turns into a paid monthly plan unless you cancel, so set a reminder on your phone before it ends. Offers can change, so check what it says before you put your card in. If you keep it, you pay them, not me.",
   ],
   [
     "What actually is a helper?",
